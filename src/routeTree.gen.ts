@@ -16,6 +16,7 @@ import { Route as AuthenticatedDashboardRouteImport } from './routes/_authentica
 import { Route as AuthenticatedChildrenChildIdRouteImport } from './routes/_authenticated/children.$childId'
 import { Route as AuthenticatedPlayIndexRouteImport } from './routes/_authenticated/play.index'
 import { Route as AuthenticatedPlayChildIdRouteImport } from './routes/_authenticated/play.$childId'
+import { Route as AuthenticatedSessionChildIdRouteImport } from './routes/_authenticated/session.$childId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -53,6 +54,12 @@ const AuthenticatedPlayChildIdRoute =
     path: '/play/$childId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedSessionChildIdRoute =
+  AuthenticatedSessionChildIdRouteImport.update({
+    id: '/session/$childId',
+    path: '/session/$childId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -60,6 +67,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/children/$childId': typeof AuthenticatedChildrenChildIdRoute
   '/play/$childId': typeof AuthenticatedPlayChildIdRoute
+  '/session/$childId': typeof AuthenticatedSessionChildIdRoute
   '/play/': typeof AuthenticatedPlayIndexRoute
 }
 export interface FileRoutesByTo {
@@ -68,6 +76,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/children/$childId': typeof AuthenticatedChildrenChildIdRoute
   '/play/$childId': typeof AuthenticatedPlayChildIdRoute
+  '/session/$childId': typeof AuthenticatedSessionChildIdRoute
   '/play': typeof AuthenticatedPlayIndexRoute
 }
 export interface FileRoutesById {
@@ -78,6 +87,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/children/$childId': typeof AuthenticatedChildrenChildIdRoute
   '/_authenticated/play/$childId': typeof AuthenticatedPlayChildIdRoute
+  '/_authenticated/session/$childId': typeof AuthenticatedSessionChildIdRoute
   '/_authenticated/play/': typeof AuthenticatedPlayIndexRoute
 }
 export interface FileRouteTypes {
@@ -88,6 +98,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/children/$childId'
     | '/play/$childId'
+    | '/session/$childId'
     | '/play/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -96,6 +107,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/children/$childId'
     | '/play/$childId'
+    | '/session/$childId'
     | '/play'
   id:
     | '__root__'
@@ -105,6 +117,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/_authenticated/children/$childId'
     | '/_authenticated/play/$childId'
+    | '/_authenticated/session/$childId'
     | '/_authenticated/play/'
   fileRoutesById: FileRoutesById
 }
@@ -165,6 +178,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPlayChildIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/session/$childId': {
+      id: '/_authenticated/session/$childId'
+      path: '/session/$childId'
+      fullPath: '/session/$childId'
+      preLoaderRoute: typeof AuthenticatedSessionChildIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
@@ -172,6 +192,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedChildrenChildIdRoute: typeof AuthenticatedChildrenChildIdRoute
   AuthenticatedPlayChildIdRoute: typeof AuthenticatedPlayChildIdRoute
+  AuthenticatedSessionChildIdRoute: typeof AuthenticatedSessionChildIdRoute
   AuthenticatedPlayIndexRoute: typeof AuthenticatedPlayIndexRoute
 }
 
@@ -179,6 +200,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedChildrenChildIdRoute: AuthenticatedChildrenChildIdRoute,
   AuthenticatedPlayChildIdRoute: AuthenticatedPlayChildIdRoute,
+  AuthenticatedSessionChildIdRoute: AuthenticatedSessionChildIdRoute,
   AuthenticatedPlayIndexRoute: AuthenticatedPlayIndexRoute,
 }
 
