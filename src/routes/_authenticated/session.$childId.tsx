@@ -147,7 +147,14 @@ function Session() {
   const finishWord = useCallback(
     async (hadError: boolean) => {
       if (!word || !activeLevel) return;
-      const existing = mastery.find((m) => m.word_id === word.id);
+      // Read the live row instead of trusting the cache, which lags mid-session.
+      const { data: existingRow } = await supabase
+        .from("word_mastery")
+        .select("*")
+        .eq("child_id", childId)
+        .eq("word_id", word.id)
+        .maybeSingle();
+      const existing = existingRow ?? mastery.find((m) => m.word_id === word.id);
       const streak = hadError ? 0 : (existing?.correct_streak ?? 0) + 1;
       const mastered = streak >= MASTERY_STREAK;
       await supabase.from("word_mastery").upsert(
@@ -169,11 +176,22 @@ function Session() {
       if (newlyMastered) setXp((x) => x + XP_MASTERED);
 
       if (mode === "learn") {
-        const masteredNow = new Set(masteredWordIds);
+        // Recompute from the database so unlocking never depends on stale state.
+        const { data: masteredRows } = await supabase
+          .from("word_mastery")
+          .select("word_id")
+          .eq("child_id", childId)
+          .not("mastered_at", "is", null);
+        const masteredNow = new Set((masteredRows ?? []).map((r) => r.word_id));
         if (mastered) masteredNow.add(word.id);
         const masteredInLevel = levelWords.filter((w) => masteredNow.has(w.id)).length;
         const ratio = levelWords.length ? masteredInLevel / levelWords.length : 0;
-        const levelRow = levelProgress.find((p) => p.level_id === activeLevel.id);
+        const { data: levelRow } = await supabase
+          .from("level_progress")
+          .select("mastered_at")
+          .eq("child_id", childId)
+          .eq("level_id", activeLevel.id)
+          .maybeSingle();
         if (ratio >= LEVEL_MASTERY_RATIO && !levelRow?.mastered_at) {
           await supabase.from("level_progress").upsert(
             {
