@@ -10,8 +10,10 @@ import {
   buildChoices,
   LEVEL_MASTERY_RATIO,
   MASTERY_STREAK,
+  preloadWord,
   speak,
 } from "@/lib/phonics";
+
 import { childProgressQuery, childrenQuery, contentQuery, type Word } from "@/lib/queries";
 
 export const Route = createFileRoute("/_authenticated/play/$childId")({
