@@ -139,7 +139,7 @@ export async function speakSequence(
 ): Promise<void> {
   for (const item of items) {
     const token = playToken + 1;
-    await speak(item.text, { phoneme: item.phoneme });
+    await speak(item.text, { phoneme: item.phoneme ?? false });
     if (token !== playToken) return; // interrupted
     await new Promise((r) => setTimeout(r, gapMs));
     if (token !== playToken) return;
