@@ -372,7 +372,7 @@ function Session() {
                 {word.phonemes.map((p, i) => (
                   <button
                     key={`${word.id}-${i}`}
-                    onClick={() => void speak(p, { phoneme: true })}
+                    onClick={() => void speak(phase === "blend" || i <= step ? p : "", { phoneme: true })}
                     className={`flex h-24 w-24 items-center justify-center rounded-3xl text-5xl font-black transition sm:h-28 sm:w-28 ${
                       phase === "blend" || i < step
                         ? "bg-primary text-primary-foreground shadow-[0_5px_0_0_oklch(0.5_0.18_27)]"
@@ -381,7 +381,7 @@ function Session() {
                           : "bg-card/60 text-muted-foreground"
                     }`}
                   >
-                    {phase === "blend" || i <= step ? p : "?"}
+                    {phase === "blend" || i < step ? p : i === step ? "🔊" : "?"}
                   </button>
                 ))}
               </div>
