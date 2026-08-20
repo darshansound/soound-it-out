@@ -45,8 +45,36 @@ const PHONEME_SPEECH: Record<string, string> = {
   z: "zz",
 };
 
-export function speak(text: string, opts?: { rate?: number; phoneme?: boolean }) {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+/** Recorded clips generated for every phoneme and seeded word. */
+const RECORDED_PHONEMES = new Set(Object.keys(PHONEME_SPEECH));
+const RECORDED_WORDS = new Set(
+  "sat pin tap nap sit tin pit pan mad dog cat kid mop got cod dig bed hut rug fun leg hen bus red jam van wet fix yes zip box jog".split(
+    " ",
+  ),
+);
+
+const audioCache = new Map<string, HTMLAudioElement>();
+let current: HTMLAudioElement | null = null;
+
+function clipFor(text: string, phoneme: boolean) {
+  const key = text.trim().toLowerCase();
+  if (phoneme) return RECORDED_PHONEMES.has(key) ? `/audio/phonemes/${key}.mp3` : null;
+  return RECORDED_WORDS.has(key) ? `/audio/words/${key}.mp3` : null;
+}
+
+/** Warm the browser cache for the clips a word needs. */
+export function preloadWord(text: string, phonemes: string[]) {
+  if (typeof window === "undefined") return;
+  for (const src of [clipFor(text, false), ...phonemes.map((p) => clipFor(p, true))]) {
+    if (!src || audioCache.has(src)) continue;
+    const audio = new Audio(src);
+    audio.preload = "auto";
+    audioCache.set(src, audio);
+  }
+}
+
+function speakSynth(text: string, opts?: { rate?: number; phoneme?: boolean }) {
+  if (!("speechSynthesis" in window)) return;
   const spoken = opts?.phoneme ? (PHONEME_SPEECH[text] ?? text) : text;
   window.speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(spoken);
@@ -54,6 +82,29 @@ export function speak(text: string, opts?: { rate?: number; phoneme?: boolean })
   utterance.pitch = 1.1;
   window.speechSynthesis.speak(utterance);
 }
+
+export function speak(text: string, opts?: { rate?: number; phoneme?: boolean }) {
+  if (typeof window === "undefined" || !text) return;
+  const src = clipFor(text, opts?.phoneme ?? false);
+  if (!src) {
+    speakSynth(text, opts);
+    return;
+  }
+  if (current) {
+    current.pause();
+    current.currentTime = 0;
+  }
+  let audio = audioCache.get(src);
+  if (!audio) {
+    audio = new Audio(src);
+    audioCache.set(src, audio);
+  }
+  current = audio;
+  audio.currentTime = 0;
+  audio.playbackRate = opts?.rate ?? 1;
+  void audio.play().catch(() => speakSynth(text, opts));
+}
+
 
 /** Build a small set of tap choices: the target plus distractors from the level. */
 export function buildChoices(target: string, pool: string[], count = 3) {
