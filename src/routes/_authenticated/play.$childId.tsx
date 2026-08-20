@@ -4,6 +4,7 @@ import { useMemo } from "react";
 
 import { avatarEmoji } from "@/lib/phonics";
 import { childProgressQuery, childrenQuery, contentQuery } from "@/lib/queries";
+import { computeStreaks } from "@/lib/stats";
 
 export const Route = createFileRoute("/_authenticated/play/$childId")({
   head: () => ({
@@ -39,6 +40,7 @@ function LearningPath() {
   );
   const xp = useMemo(() => attempts.filter((a) => a.correct).length * 5, [attempts]);
   const masteredTotal = masteredIds.size;
+  const streaks = useMemo(() => computeStreaks(attempts), [attempts]);
 
   const nodes = levels.map((level) => {
     const levelWords = words.filter((w) => w.level_id === level.id);
@@ -67,7 +69,8 @@ function LearningPath() {
           </Link>
           <div className="flex items-center gap-2">
             <Stat icon="⭐" value={`${xp} XP`} />
-            <Stat icon="🏅" value={`${masteredTotal} words`} />
+            <Stat icon="🏅" value={`${masteredTotal} mastered`} />
+            <Stat icon="🔥" value={`${streaks.dayStreak}d`} />
           </div>
           <Link
             to="/dashboard"
