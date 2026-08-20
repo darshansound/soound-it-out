@@ -14,16 +14,279 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      attempts: {
+        Row: {
+          child_id: string
+          correct: boolean
+          created_at: string
+          duration_ms: number | null
+          id: string
+          kind: string
+          phoneme: string | null
+          word_id: string
+        }
+        Insert: {
+          child_id: string
+          correct: boolean
+          created_at?: string
+          duration_ms?: number | null
+          id?: string
+          kind?: string
+          phoneme?: string | null
+          word_id: string
+        }
+        Update: {
+          child_id?: string
+          correct?: boolean
+          created_at?: string
+          duration_ms?: number | null
+          id?: string
+          kind?: string
+          phoneme?: string | null
+          word_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "attempts_child_id_fkey"
+            columns: ["child_id"]
+            isOneToOne: false
+            referencedRelation: "children"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "attempts_word_id_fkey"
+            columns: ["word_id"]
+            isOneToOne: false
+            referencedRelation: "words"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      children: {
+        Row: {
+          avatar: string
+          created_at: string
+          id: string
+          name: string
+          parent_id: string
+        }
+        Insert: {
+          avatar?: string
+          created_at?: string
+          id?: string
+          name: string
+          parent_id: string
+        }
+        Update: {
+          avatar?: string
+          created_at?: string
+          id?: string
+          name?: string
+          parent_id?: string
+        }
+        Relationships: []
+      }
+      level_progress: {
+        Row: {
+          child_id: string
+          id: string
+          level_id: string
+          mastered_at: string | null
+          unlocked: boolean
+          updated_at: string
+        }
+        Insert: {
+          child_id: string
+          id?: string
+          level_id: string
+          mastered_at?: string | null
+          unlocked?: boolean
+          updated_at?: string
+        }
+        Update: {
+          child_id?: string
+          id?: string
+          level_id?: string
+          mastered_at?: string | null
+          unlocked?: boolean
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "level_progress_child_id_fkey"
+            columns: ["child_id"]
+            isOneToOne: false
+            referencedRelation: "children"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "level_progress_level_id_fkey"
+            columns: ["level_id"]
+            isOneToOne: false
+            referencedRelation: "levels"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      levels: {
+        Row: {
+          description: string
+          graphemes: string[]
+          id: string
+          position: number
+          title: string
+        }
+        Insert: {
+          description: string
+          graphemes?: string[]
+          id?: string
+          position: number
+          title: string
+        }
+        Update: {
+          description?: string
+          graphemes?: string[]
+          id?: string
+          position?: number
+          title?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          consent_accepted_at: string | null
+          created_at: string
+          email: string | null
+          id: string
+        }
+        Insert: {
+          consent_accepted_at?: string | null
+          created_at?: string
+          email?: string | null
+          id: string
+        }
+        Update: {
+          consent_accepted_at?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      word_mastery: {
+        Row: {
+          child_id: string
+          correct_streak: number
+          id: string
+          mastered_at: string | null
+          total_correct: number
+          total_errors: number
+          updated_at: string
+          word_id: string
+        }
+        Insert: {
+          child_id: string
+          correct_streak?: number
+          id?: string
+          mastered_at?: string | null
+          total_correct?: number
+          total_errors?: number
+          updated_at?: string
+          word_id: string
+        }
+        Update: {
+          child_id?: string
+          correct_streak?: number
+          id?: string
+          mastered_at?: string | null
+          total_correct?: number
+          total_errors?: number
+          updated_at?: string
+          word_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "word_mastery_child_id_fkey"
+            columns: ["child_id"]
+            isOneToOne: false
+            referencedRelation: "children"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "word_mastery_word_id_fkey"
+            columns: ["word_id"]
+            isOneToOne: false
+            referencedRelation: "words"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      words: {
+        Row: {
+          id: string
+          level_id: string
+          phonemes: string[]
+          position: number
+          text: string
+        }
+        Insert: {
+          id?: string
+          level_id: string
+          phonemes: string[]
+          position: number
+          text: string
+        }
+        Update: {
+          id?: string
+          level_id?: string
+          phonemes?: string[]
+          position?: number
+          text?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "words_level_id_fkey"
+            columns: ["level_id"]
+            isOneToOne: false
+            referencedRelation: "levels"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      owns_child: { Args: { _child_id: string }; Returns: boolean }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "moderator" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +413,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "moderator", "user"],
+    },
   },
 } as const
