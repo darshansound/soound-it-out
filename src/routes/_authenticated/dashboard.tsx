@@ -17,7 +17,8 @@ import {
 } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { AVATARS, avatarEmoji } from "@/lib/phonics";
-import { childrenQuery } from "@/lib/queries";
+import { childProgressQuery, childrenQuery } from "@/lib/queries";
+import { computeStreaks } from "@/lib/stats";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
@@ -179,7 +180,9 @@ function Dashboard() {
                   <CardTitle className="text-xl">{child.name}</CardTitle>
                 </div>
               </CardHeader>
-              <CardContent className="flex flex-wrap gap-2">
+              <CardContent className="space-y-3">
+                <ChildStreaks childId={child.id} />
+                <div className="flex flex-wrap gap-2">
                 <Button asChild size="sm">
                   <Link to="/children/$childId" params={{ childId: child.id }}>
                     Progress
@@ -198,11 +201,35 @@ function Dashboard() {
                 >
                   Remove
                 </Button>
+                </div>
               </CardContent>
             </Card>
           ))}
         </div>
       </div>
     </main>
+  );
+}
+
+function ChildStreaks({ childId }: { childId: string }) {
+  const { data } = useQuery(childProgressQuery(childId));
+  const streaks = computeStreaks(data?.attempts ?? []);
+  const mastered = (data?.mastery ?? []).filter((m) => m.mastered_at).length;
+  return (
+    <div className="grid grid-cols-2 gap-2 text-sm">
+      <Metric label="Day streak" value={`🔥 ${streaks.dayStreak}`} />
+      <Metric label="Word streak" value={`⚡ ${streaks.wordStreak}`} />
+      <Metric label="Best streak" value={`🏆 ${streaks.bestWordStreak}`} />
+      <Metric label="Words mastered" value={`🏅 ${mastered}`} />
+    </div>
+  );
+}
+
+function Metric({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-xl bg-muted px-3 py-2">
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className="font-black">{value}</p>
+    </div>
   );
 }

@@ -43,12 +43,33 @@ const PHONEME_SPEECH: Record<string, string> = {
   x: "ks",
   y: "yuh",
   z: "zz",
+  ff: "ff",
+  ll: "ll",
+  ss: "sss",
+  zz: "zz",
+  ck: "kuh",
+  sh: "shh",
+  ch: "chuh",
+  th: "thh",
+  ng: "ng",
+  ai: "ay",
+  ee: "ee",
+  oa: "oh",
+  oo: "oo",
+  ay: "ay",
+  a_e: "ay",
+  i_e: "eye",
+  o_e: "oh",
+  u_e: "you",
 };
 
 /** Recorded clips generated for every phoneme and seeded word. */
 const RECORDED_PHONEMES = new Set(Object.keys(PHONEME_SPEECH));
 const RECORDED_WORDS = new Set(
-  "sat pin tap nap sit tin pit pan mad dog cat kid mop got cod dig bed hut rug fun leg hen bus red jam van wet fix yes zip box jog".split(
+  ("sat pin tap nap sit tin pit pan mad dog cat kid mop got cod dig bed hut rug fun leg hen bus red jam van wet fix yes zip box jog " +
+    "puff bell hiss buzz duck sock mess hill stop spin snap trip crab flag plum grin " +
+    "hand jump nest tent milk belt lamp wind ship chin thin ring shop chop bath king " +
+    "cake bike home cube name five rope tune rain feet boat moon play seed coat tail").split(
     " ",
   ),
 );
