@@ -63,6 +63,13 @@ const audioCache = new Map<string, HTMLAudioElement>();
 let current: HTMLAudioElement | null = null;
 /** Bumped on every stop/new playback so stale callbacks are ignored. */
 let playToken = 0;
+/** Promises awaiting playback; resolved on stop so callers never hang. */
+const pending = new Set<() => void>();
+
+function settleAll() {
+  for (const resolve of [...pending]) resolve();
+  pending.clear();
+}
 
 /** Warm the browser cache for the clips a word needs. */
 export function preloadWord(text: string, phonemes: string[]) {
@@ -85,6 +92,7 @@ export function stopSpeech() {
     current = null;
   }
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  settleAll();
 }
 
 function speakSynth(text: string, opts?: { rate?: number; phoneme?: boolean }): Promise<void> {
