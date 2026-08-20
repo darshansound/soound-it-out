@@ -63,6 +63,13 @@ const audioCache = new Map<string, HTMLAudioElement>();
 let current: HTMLAudioElement | null = null;
 /** Bumped on every stop/new playback so stale callbacks are ignored. */
 let playToken = 0;
+/** Promises awaiting playback; resolved on stop so callers never hang. */
+const pending = new Set<() => void>();
+
+function settleAll() {
+  for (const resolve of [...pending]) resolve();
+  pending.clear();
+}
 
 /** Warm the browser cache for the clips a word needs. */
 export function preloadWord(text: string, phonemes: string[]) {
@@ -85,6 +92,7 @@ export function stopSpeech() {
     current = null;
   }
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  settleAll();
 }
 
 function speakSynth(text: string, opts?: { rate?: number; phoneme?: boolean }): Promise<void> {
@@ -94,8 +102,19 @@ function speakSynth(text: string, opts?: { rate?: number; phoneme?: boolean }): 
   utterance.rate = opts?.rate ?? (opts?.phoneme ? 0.7 : 0.8);
   utterance.pitch = 1.1;
   return new Promise((resolve) => {
-    utterance.onend = () => resolve();
-    utterance.onerror = () => resolve();
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(guard);
+      pending.delete(finish);
+      resolve();
+    };
+    // Safety net: some browsers never fire onend.
+    const guard = setTimeout(finish, 4000);
+    pending.add(finish);
+    utterance.onend = finish;
+    utterance.onerror = finish;
     window.speechSynthesis.speak(utterance);
   });
 }
@@ -118,16 +137,27 @@ export function speak(text: string, opts?: { rate?: number; phoneme?: boolean })
   audio.playbackRate = opts?.rate ?? 1;
 
   return new Promise<void>((resolve) => {
+    let settled = false;
     const done = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(guard);
+      pending.delete(done);
       audio!.removeEventListener("ended", done);
+      audio!.removeEventListener("error", done);
       if (token === playToken) current = null;
       resolve();
     };
+    // Safety net: never leave the UI locked if the clip stalls.
+    const guard = setTimeout(done, 5000);
+    pending.add(done);
     audio!.addEventListener("ended", done);
+    audio!.addEventListener("error", done);
     void audio!.play().catch(async () => {
+      if (settled) return;
       audio!.removeEventListener("ended", done);
       if (token === playToken) await speakSynth(text, opts);
-      resolve();
+      done();
     });
   });
 }

@@ -65,7 +65,7 @@
   --radius: 1rem;
   --font-sans: "Nunito", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Baloo 2", "Nunito", ui-sans-serif, sans-serif;
-  --background: oklch(0.985 0.018 90);
+  --background: oklch(0.955 0.045 215);
   --foreground: oklch(0.28 0.045 260);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.28 0.045 260);
@@ -73,8 +73,8 @@
   --popover-foreground: oklch(0.28 0.045 260);
   --primary: oklch(0.63 0.19 27);
   --primary-foreground: oklch(0.99 0.01 90);
-  --secondary: oklch(0.94 0.045 200);
-  --secondary-foreground: oklch(0.32 0.06 240);
+  --secondary: oklch(0.9 0.095 210);
+  --secondary-foreground: oklch(0.28 0.07 245);
   --muted: oklch(0.955 0.015 90);
   --muted-foreground: oklch(0.52 0.035 260);
   --accent: oklch(0.9 0.09 180);

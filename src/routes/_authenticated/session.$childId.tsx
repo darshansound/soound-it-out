@@ -217,46 +217,53 @@ function Session() {
     const target = word.phonemes[step];
     const correct = choice === target;
     setBusy(true);
-    void record({ phoneme: target ?? null, kind: "phoneme", correct });
-    if (!correct) {
-      setWrongChoice(choice);
-      setHint(true);
-      setErroredThisWord(true);
-      setCombo(0);
-      await speak(target ?? "", { phoneme: true });
-      setWrongChoice(null);
+    try {
+      void record({ phoneme: target ?? null, kind: "phoneme", correct });
+      if (!correct) {
+        setWrongChoice(choice);
+        setHint(true);
+        setErroredThisWord(true);
+        setCombo(0);
+        await speak(target ?? "", { phoneme: true });
+        setWrongChoice(null);
+        return;
+      }
+      setHint(false);
+      setXp((x) => x + XP_PHONEME);
+      setCombo((c) => c + 1);
+      await speak(choice, { phoneme: true });
+      if (step + 1 >= word.phonemes.length) {
+        setPhase("blend");
+        setStep(0);
+      } else {
+        setStep(step + 1);
+      }
+    } finally {
       setBusy(false);
-      return;
     }
-    setHint(false);
-    setXp((x) => x + XP_PHONEME);
-    setCombo((c) => c + 1);
-    await speak(choice, { phoneme: true });
-    if (step + 1 >= word.phonemes.length) {
-      setPhase("blend");
-      setStep(0);
-    } else {
-      setStep(step + 1);
-    }
-    setBusy(false);
   }
 
   async function handleBlend() {
     if (!word || busy) return;
     setBusy(true);
-    void record({ phoneme: null, kind: "blend", correct: true });
-    setXp((x) => x + XP_WORD);
-    setPhase("celebrate");
-    void finishWord(erroredThisWord);
-    await speakSequence([
-      ...word.phonemes.map((p) => ({ text: p, phoneme: true })),
-      { text: word.text },
-    ]);
-    setBusy(false);
+    try {
+      void record({ phoneme: null, kind: "blend", correct: true });
+      setXp((x) => x + XP_WORD);
+      setPhase("celebrate");
+      void finishWord(erroredThisWord);
+      await speakSequence([
+        ...word.phonemes.map((p) => ({ text: p, phoneme: true })),
+        { text: word.text },
+      ]);
+    } finally {
+      setBusy(false);
+    }
   }
 
   function nextWord() {
     stopSpeech();
+    setBusy(false);
+    setWrongChoice(null);
     if (index + 1 >= queue.length) {
       setPhase("done");
       return;
