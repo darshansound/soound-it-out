@@ -262,6 +262,8 @@ function Session() {
 
   function nextWord() {
     stopSpeech();
+    setBusy(false);
+    setWrongChoice(null);
     if (index + 1 >= queue.length) {
       setPhase("done");
       return;
