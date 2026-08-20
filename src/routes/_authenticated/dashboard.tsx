@@ -17,7 +17,8 @@ import {
 } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { AVATARS, avatarEmoji } from "@/lib/phonics";
-import { childrenQuery } from "@/lib/queries";
+import { childProgressQuery, childrenQuery } from "@/lib/queries";
+import { computeStreaks } from "@/lib/stats";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
@@ -179,7 +180,9 @@ function Dashboard() {
                   <CardTitle className="text-xl">{child.name}</CardTitle>
                 </div>
               </CardHeader>
-              <CardContent className="flex flex-wrap gap-2">
+              <CardContent className="space-y-3">
+                <ChildStreaks childId={child.id} />
+                <div className="flex flex-wrap gap-2">
                 <Button asChild size="sm">
                   <Link to="/children/$childId" params={{ childId: child.id }}>
                     Progress
