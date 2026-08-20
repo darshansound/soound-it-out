@@ -55,12 +55,8 @@ const RECORDED_WORDS = new Set(
 
 const audioCache = new Map<string, HTMLAudioElement>();
 let current: HTMLAudioElement | null = null;
-
-function clipFor(text: string, phoneme: boolean) {
-  const key = text.trim().toLowerCase();
-  if (phoneme) return RECORDED_PHONEMES.has(key) ? `/audio/phonemes/${key}.mp3` : null;
-  return RECORDED_WORDS.has(key) ? `/audio/words/${key}.mp3` : null;
-}
+/** Bumped on every stop/new playback so stale callbacks are ignored. */
+let playToken = 0;
 
 /** Warm the browser cache for the clips a word needs. */
 export function preloadWord(text: string, phonemes: string[]) {
@@ -73,27 +69,39 @@ export function preloadWord(text: string, phonemes: string[]) {
   }
 }
 
-function speakSynth(text: string, opts?: { rate?: number; phoneme?: boolean }) {
-  if (!("speechSynthesis" in window)) return;
-  const spoken = opts?.phoneme ? (PHONEME_SPEECH[text] ?? text) : text;
-  window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(spoken);
-  utterance.rate = opts?.rate ?? (opts?.phoneme ? 0.7 : 0.8);
-  utterance.pitch = 1.1;
-  window.speechSynthesis.speak(utterance);
-}
-
-export function speak(text: string, opts?: { rate?: number; phoneme?: boolean }) {
-  if (typeof window === "undefined" || !text) return;
-  const src = clipFor(text, opts?.phoneme ?? false);
-  if (!src) {
-    speakSynth(text, opts);
-    return;
-  }
+/** Hard-stop anything currently playing (recorded clip or synth voice). */
+export function stopSpeech() {
+  if (typeof window === "undefined") return;
+  playToken += 1;
   if (current) {
     current.pause();
     current.currentTime = 0;
+    current = null;
   }
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+}
+
+function speakSynth(text: string, opts?: { rate?: number; phoneme?: boolean }): Promise<void> {
+  if (!("speechSynthesis" in window)) return Promise.resolve();
+  const spoken = opts?.phoneme ? (PHONEME_SPEECH[text] ?? text) : text;
+  const utterance = new SpeechSynthesisUtterance(spoken);
+  utterance.rate = opts?.rate ?? (opts?.phoneme ? 0.7 : 0.8);
+  utterance.pitch = 1.1;
+  return new Promise((resolve) => {
+    utterance.onend = () => resolve();
+    utterance.onerror = () => resolve();
+    window.speechSynthesis.speak(utterance);
+  });
+}
+
+/** Play one sound, cancelling whatever was playing first. Resolves when finished. */
+export function speak(text: string, opts?: { rate?: number; phoneme?: boolean }): Promise<void> {
+  if (typeof window === "undefined" || !text) return Promise.resolve();
+  stopSpeech();
+  const token = playToken;
+  const src = clipFor(text, opts?.phoneme ?? false);
+  if (!src) return speakSynth(text, opts);
+
   let audio = audioCache.get(src);
   if (!audio) {
     audio = new Audio(src);
@@ -102,8 +110,41 @@ export function speak(text: string, opts?: { rate?: number; phoneme?: boolean })
   current = audio;
   audio.currentTime = 0;
   audio.playbackRate = opts?.rate ?? 1;
-  void audio.play().catch(() => speakSynth(text, opts));
+
+  return new Promise<void>((resolve) => {
+    const done = () => {
+      audio!.removeEventListener("ended", done);
+      if (token === playToken) current = null;
+      resolve();
+    };
+    audio!.addEventListener("ended", done);
+    void audio!.play().catch(async () => {
+      audio!.removeEventListener("ended", done);
+      if (token === playToken) await speakSynth(text, opts);
+      resolve();
+    });
+  });
 }
+
+/** Play sounds back to back with a small gap, never overlapping. */
+export async function speakSequence(
+  items: { text: string; phoneme?: boolean }[],
+  gapMs = 180,
+): Promise<void> {
+  for (const item of items) {
+    const token = playToken + 1;
+    await speak(item.text, { phoneme: item.phoneme });
+    if (token !== playToken) return; // interrupted
+    await new Promise((r) => setTimeout(r, gapMs));
+    if (token !== playToken) return;
+  }
+}
+
+/** Simple XP economy: correct answers earn points, blends earn more. */
+export const XP_PHONEME = 5;
+export const XP_WORD = 20;
+export const XP_MASTERED = 50;
+
 
 
 /** Build a small set of tap choices: the target plus distractors from the level. */
