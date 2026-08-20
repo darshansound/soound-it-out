@@ -20,7 +20,7 @@ import {
 import { childProgressQuery, childrenQuery, contentQuery, type Word } from "@/lib/queries";
 
 type Mode = "learn" | "review";
-type Search = { level?: string; mode: Mode };
+type Search = { level?: string | undefined; mode: Mode };
 
 const SESSION_LENGTH = 6;
 
