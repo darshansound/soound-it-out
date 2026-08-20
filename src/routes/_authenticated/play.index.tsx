@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { avatarEmoji } from "@/lib/phonics";
 import { childrenQuery } from "@/lib/queries";
 
-export const Route = createFileRoute("/_authenticated/play")({
+export const Route = createFileRoute("/_authenticated/play/")({
   head: () => ({
     meta: [
       { title: "Who's playing? — Sound It Out" },
