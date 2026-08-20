@@ -50,13 +50,19 @@ function AuthPage() {
     setLoading(true);
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     setLoading(false);
-    if (error) return toast.error(error.message);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
     navigate({ to: "/dashboard", replace: true });
   }
 
   async function signUp(e: React.FormEvent) {
     e.preventDefault();
-    if (!consent) return toast.error("Please accept the children's privacy notice first.");
+    if (!consent) {
+      toast.error("Please accept the children's privacy notice first.");
+      return;
+    }
     setLoading(true);
     const { data, error } = await supabase.auth.signUp({
       email,
@@ -65,7 +71,8 @@ function AuthPage() {
     });
     if (error) {
       setLoading(false);
-      return toast.error(error.message);
+      toast.error(error.message);
+      return;
     }
     if (data.session) {
       await supabase
@@ -84,7 +91,10 @@ function AuthPage() {
     const result = await lovable.auth.signInWithOAuth("google", {
       redirect_uri: window.location.origin,
     });
-    if (result.error) return toast.error("Google sign-in failed. Try email instead.");
+    if (result.error) {
+      toast.error("Google sign-in failed. Try email instead.");
+      return;
+    }
     if (result.redirected) return;
     navigate({ to: "/dashboard", replace: true });
   }
