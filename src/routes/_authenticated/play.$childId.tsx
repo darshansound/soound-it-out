@@ -1,8 +1,9 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 
-import { avatarEmoji } from "@/lib/phonics";
+import { supabase } from "@/integrations/supabase/client";
+import { avatarEmoji, LEVEL_MASTERY_RATIO } from "@/lib/phonics";
 import { childProgressQuery, childrenQuery, contentQuery } from "@/lib/queries";
 import { computeStreaks } from "@/lib/stats";
 
@@ -23,6 +24,7 @@ export const Route = createFileRoute("/_authenticated/play/$childId")({
 
 function LearningPath() {
   const { childId } = Route.useParams();
+  const queryClient = useQueryClient();
   const { data: children = [] } = useQuery(childrenQuery);
   const { data: content } = useQuery(contentQuery);
   const { data: progress } = useQuery(childProgressQuery(childId));
@@ -55,6 +57,37 @@ function LearningPath() {
       total: levelWords.length,
     };
   });
+
+  // Safety net: if a level is mastered but the next one never got unlocked, fix it here.
+  useEffect(() => {
+    const stale = nodes.find(
+      (n) =>
+        n.total > 0 &&
+        n.mastered / n.total >= LEVEL_MASTERY_RATIO &&
+        nodes.some((m) => m.level.position === n.level.position + 1 && !m.unlocked),
+    );
+    if (!stale) return;
+    const next = levels.find((l) => l.position === stale.level.position + 1);
+    if (!next) return;
+    void (async () => {
+      await supabase.from("level_progress").upsert(
+        {
+          child_id: childId,
+          level_id: stale.level.id,
+          unlocked: true,
+          mastered_at: new Date().toISOString(),
+        },
+        { onConflict: "child_id,level_id" },
+      );
+      await supabase
+        .from("level_progress")
+        .upsert(
+          { child_id: childId, level_id: next.id, unlocked: true },
+          { onConflict: "child_id,level_id" },
+        );
+      await queryClient.invalidateQueries({ queryKey: ["progress", childId] });
+    })();
+  }, [nodes, levels, childId, queryClient]);
 
   return (
     <main className="min-h-screen bg-secondary pb-20">
