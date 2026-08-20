@@ -99,8 +99,11 @@ function PlayLoop() {
 
   useEffect(() => {
     startedAt.current = Date.now();
-    if (word && phase === "segment") speak(word.phonemes[step] ?? "", { phoneme: true });
+    if (!word) return;
+    preloadWord(word.text, word.phonemes);
+    if (phase === "segment") speak(word.phonemes[step] ?? "", { phoneme: true });
   }, [word, step, phase]);
+
 
   const record = useCallback(
     async (payload: { phoneme: string | null; kind: string; correct: boolean }) => {
