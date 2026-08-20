@@ -53,6 +53,12 @@ const RECORDED_WORDS = new Set(
   ),
 );
 
+function clipFor(text: string, phoneme: boolean) {
+  const key = text.trim().toLowerCase();
+  if (phoneme) return RECORDED_PHONEMES.has(key) ? `/audio/phonemes/${key}.mp3` : null;
+  return RECORDED_WORDS.has(key) ? `/audio/words/${key}.mp3` : null;
+}
+
 const audioCache = new Map<string, HTMLAudioElement>();
 let current: HTMLAudioElement | null = null;
 /** Bumped on every stop/new playback so stale callbacks are ignored. */
