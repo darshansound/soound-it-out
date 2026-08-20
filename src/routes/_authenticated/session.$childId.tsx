@@ -98,7 +98,8 @@ function Session() {
     }
     const pending = levelWords.filter((w) => !masteredWordIds.has(w.id));
     const pool = pending.length > 0 ? pending : levelWords;
-    return pool.slice(0, SESSION_LENGTH);
+    // Shuffle so every word in the level gets practised, not just the first six.
+    return shuffle(pool).slice(0, SESSION_LENGTH);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, words, levelWords, masteredWordIds.size]);
 
