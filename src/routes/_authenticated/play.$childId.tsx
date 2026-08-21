@@ -3,7 +3,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo } from "react";
 
 import { supabase } from "@/integrations/supabase/client";
-import { avatarEmoji, LEVEL_MASTERY_RATIO } from "@/lib/phonics";
+import { avatarEmoji } from "@/lib/phonics";
+import { levelStanding } from "@/lib/progress";
 import { childProgressQuery, childrenQuery, contentQuery } from "@/lib/queries";
 import { computeStreaks } from "@/lib/stats";
 
