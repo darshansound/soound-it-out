@@ -46,24 +46,25 @@ function LearningPath() {
 
   const nodes = levels.map((level) => {
     const levelWords = words.filter((w) => w.level_id === level.id);
-    const mastered = levelWords.filter((w) => masteredIds.has(w.id)).length;
+    const standing = levelStanding(levelWords, mastery);
     const row = levelProgress.find((p) => p.level_id === level.id);
     const unlocked = level.position === 1 || Boolean(row?.unlocked);
     return {
       level,
       unlocked,
-      complete: Boolean(row?.mastered_at),
-      mastered,
-      total: levelWords.length,
+      complete: Boolean(row?.mastered_at) || standing.complete,
+      canAdvance: standing.canAdvance,
+      mastered: standing.mastered,
+      practised: standing.practised,
+      total: standing.total,
     };
   });
 
-  // Safety net: if a level is mastered but the next one never got unlocked, fix it here.
+  // Safety net: if a level is done but the next one never got unlocked, fix it here.
   useEffect(() => {
     const stale = nodes.find(
       (n) =>
-        n.total > 0 &&
-        n.mastered / n.total >= LEVEL_MASTERY_RATIO &&
+        n.canAdvance &&
         nodes.some((m) => m.level.position === n.level.position + 1 && !m.unlocked),
     );
     if (!stale) return;
@@ -75,7 +76,7 @@ function LearningPath() {
           child_id: childId,
           level_id: stale.level.id,
           unlocked: true,
-          mastered_at: new Date().toISOString(),
+          ...(stale.complete ? { mastered_at: new Date().toISOString() } : {}),
         },
         { onConflict: "child_id,level_id" },
       );
