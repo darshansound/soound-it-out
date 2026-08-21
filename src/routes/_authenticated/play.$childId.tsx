@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { avatarEmoji } from "@/lib/phonics";
@@ -56,12 +56,20 @@ function LearningPath() {
           mastery,
         )
       : null;
+    // Never re-lock: level 1, a stored unlock, a finished predecessor, or any
+    // practice already done on this level all keep it open.
     const unlocked =
-      level.position === 1 || Boolean(row?.unlocked) || Boolean(previousStanding?.canAdvance);
+      level.position === 1 ||
+      Boolean(row?.unlocked) ||
+      Boolean(previousStanding?.canAdvance) ||
+      standing.practised > 0;
+
     return {
       level,
       unlocked,
-      complete: Boolean(row?.mastered_at) || standing.complete,
+      unlockedInDb: Boolean(row?.unlocked),
+      finished: standing.finished || Boolean(row?.mastered_at),
+      complete: standing.complete,
       canAdvance: standing.canAdvance,
       mastered: standing.mastered,
       practised: standing.practised,
@@ -69,35 +77,30 @@ function LearningPath() {
     };
   });
 
-  // Safety net: if a level is done but the next one never got unlocked, fix it here.
+  // Write-through: persist any unlock the path is showing, so the stored state
+  // always matches the screen (and never regresses on the next visit).
+  const syncedRef = useRef<string>("");
   useEffect(() => {
-    const stale = nodes.find(
-      (n) =>
-        n.canAdvance &&
-        nodes.some((m) => m.level.position === n.level.position + 1 && !m.unlocked),
-    );
-    if (!stale) return;
-    const next = levels.find((l) => l.position === stale.level.position + 1);
-    if (!next) return;
+    const missing = nodes.filter((n) => n.unlocked && !n.unlockedInDb);
+    const key = missing.map((n) => n.level.id).join(",");
+    if (missing.length === 0 || syncedRef.current === key) return;
+    syncedRef.current = key;
+
     void (async () => {
       await supabase.from("level_progress").upsert(
-        {
+        missing.map((n) => ({
           child_id: childId,
-          level_id: stale.level.id,
+          level_id: n.level.id,
           unlocked: true,
-          ...(stale.complete ? { mastered_at: new Date().toISOString() } : {}),
-        },
+          ...(n.complete ? { mastered_at: new Date().toISOString() } : {}),
+          updated_at: new Date().toISOString(),
+        })),
         { onConflict: "child_id,level_id" },
       );
-      await supabase
-        .from("level_progress")
-        .upsert(
-          { child_id: childId, level_id: next.id, unlocked: true },
-          { onConflict: "child_id,level_id" },
-        );
       await queryClient.invalidateQueries({ queryKey: ["progress", childId] });
     })();
-  }, [nodes, levels, childId, queryClient]);
+  }, [nodes, childId, queryClient]);
+
 
   return (
     <main className="min-h-screen bg-secondary pb-20">
@@ -144,23 +147,29 @@ function LearningPath() {
                     to="/session/$childId"
                     params={{ childId }}
                     search={{ level: node.level.id, mode: "learn" as const }}
-                    className="group relative flex h-24 w-24 items-center justify-center rounded-full bg-primary text-3xl font-black text-primary-foreground shadow-[0_6px_0_0_oklch(0.5_0.18_27)] transition active:translate-y-1 active:shadow-[0_2px_0_0_oklch(0.5_0.18_27)]"
-                    aria-label={`Start ${node.level.title}`}
+                    className={`group relative flex h-24 w-24 items-center justify-center rounded-full text-3xl font-black shadow-[0_6px_0_0_oklch(0.5_0.18_27)] transition active:translate-y-1 active:shadow-[0_2px_0_0_oklch(0.5_0.18_27)] ${
+                      node.finished
+                        ? "bg-accent text-accent-foreground shadow-[0_6px_0_0_oklch(0.78_0.09_180)]"
+                        : "bg-primary text-primary-foreground"
+                    }`}
+                    aria-label={`${node.level.title}${node.finished ? " completed" : ""} — start`}
                   >
-                    {node.complete ? "👑" : node.level.position}
-                    <svg className="absolute -inset-2" viewBox="0 0 100 100">
-                      <circle
-                        cx="50"
-                        cy="50"
-                        r="46"
-                        fill="none"
-                        stroke="oklch(0.9 0.09 180)"
-                        strokeWidth="6"
-                        strokeDasharray={`${ratio * 289} 289`}
-                        strokeLinecap="round"
-                        transform="rotate(-90 50 50)"
-                      />
-                    </svg>
+                    {node.complete ? "👑" : node.finished ? "✓" : node.level.position}
+                    {!node.finished && (
+                      <svg className="absolute -inset-2" viewBox="0 0 100 100">
+                        <circle
+                          cx="50"
+                          cy="50"
+                          r="46"
+                          fill="none"
+                          stroke="oklch(0.9 0.09 180)"
+                          strokeWidth="6"
+                          strokeDasharray={`${ratio * 289} 289`}
+                          strokeLinecap="round"
+                          transform="rotate(-90 50 50)"
+                        />
+                      </svg>
+                    )}
                   </Link>
                 ) : (
                   <div
@@ -172,8 +181,13 @@ function LearningPath() {
                 )}
                 <p className="mt-3 text-center text-sm font-bold">{node.level.title}</p>
                 <p className="text-xs font-semibold text-muted-foreground">
-                  {node.mastered}/{node.total} mastered · {node.practised}/{node.total} read
+                  {node.complete
+                    ? "👑 All words mastered"
+                    : node.finished
+                      ? `Completed · ${node.mastered}/${node.total} mastered`
+                      : `${node.practised}/${node.total} read · ${node.mastered}/${node.total} mastered`}
                 </p>
+
               </div>
             );
           })}

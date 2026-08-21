@@ -97,24 +97,31 @@ function Session() {
     [words, activeLevel],
   );
 
-  // The words for this session: pending words in learn mode, mastered words in review.
-  const queue = useMemo(() => {
+  // The lesson list is built ONCE per session and then frozen: rebuilding it as
+  // progress saves come in would reshuffle the remaining words mid-lesson.
+  const [queue, setQueue] = useState<Word[]>([]);
+  const queueKey = useRef<string | null>(null);
+  useEffect(() => {
+    const key = `${mode}:${activeLevel?.id ?? ""}`;
+    if (queueKey.current === key && queue.length > 0) return;
     if (mode === "review") {
       const reviewable = words.filter((w) => masteredWordIds.has(w.id));
-      return shuffle(reviewable).slice(0, REVIEW_SESSION_LENGTH);
+      if (reviewable.length === 0) return;
+      queueKey.current = key;
+      setQueue(shuffle(reviewable).slice(0, REVIEW_SESSION_LENGTH));
+      setIndex(0);
+      return;
     }
-    const progressByWord = new Map(mastery.map((row) => [row.word_id, row]));
-    // A learning lesson covers the whole level. Never-read words come first so
-    // an interrupted lesson cannot repeatedly omit the same word.
-    return [...levelWords].sort((a, b) => {
-      const aCorrect = progressByWord.get(a.id)?.total_correct ?? 0;
-      const bCorrect = progressByWord.get(b.id)?.total_correct ?? 0;
-      return aCorrect - bCorrect || a.position - b.position;
-    });
+    if (levelWords.length === 0) return;
+    queueKey.current = key;
+    // Every word of the level, in order, exactly once.
+    setQueue([...levelWords].sort((a, b) => a.position - b.position));
+    setIndex(0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode, words, levelWords, masteredWordIds.size, mastery]);
+  }, [mode, activeLevel?.id, levelWords, words, masteredWordIds.size]);
 
   const word: Word | undefined = queue[index];
+
 
   // Ensure level 1 is unlocked in the database.
   useEffect(() => {
@@ -314,7 +321,7 @@ function Session() {
     [word?.id, step, phase, activeLevel?.id],
   );
 
-  if (isLoading || !activeLevel) {
+  if (isLoading || !activeLevel || (queue.length === 0 && mode === "learn" && levelWords.length > 0)) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-secondary">
         <p className="text-muted-foreground">Getting ready…</p>
