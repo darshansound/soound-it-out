@@ -12,10 +12,9 @@ export type LevelStanding = {
 };
 
 /**
- * A level opens the next one when the child has read every word in it correctly
- * at least once, or when 80% of its words are fully mastered. The stricter
- * mastery bar still decides the crown, so nobody gets stuck repeating a level
- * they can already read.
+ * A level opens the next one when the child has read at least 80% of its words
+ * correctly once, or when 80% of its words are fully mastered. The stricter
+ * mastery bar still decides the crown.
  */
 export function levelStanding(levelWords: Word[], mastery: Mastery[]): LevelStanding {
   const total = levelWords.length;
@@ -29,12 +28,13 @@ export function levelStanding(levelWords: Word[], mastery: Mastery[]): LevelStan
     if (row.total_correct > 0 || row.mastered_at) practised += 1;
   }
   const ratio = total ? mastered / total : 0;
+  const practisedRatio = total ? practised / total : 0;
   const complete = total > 0 && ratio >= LEVEL_MASTERY_RATIO;
   return {
     total,
     mastered,
     practised,
     complete,
-    canAdvance: total > 0 && (complete || practised >= total),
+    canAdvance: total > 0 && (complete || practisedRatio >= LEVEL_MASTERY_RATIO),
   };
 }

@@ -28,7 +28,7 @@ import {
 type Mode = "learn" | "review";
 type Search = { level?: string | undefined; mode: Mode };
 
-const SESSION_LENGTH = 6;
+const REVIEW_SESSION_LENGTH = 6;
 
 export const Route = createFileRoute("/_authenticated/session/$childId")({
   validateSearch: (search: Record<string, unknown>): Search => ({
@@ -101,14 +101,18 @@ function Session() {
   const queue = useMemo(() => {
     if (mode === "review") {
       const reviewable = words.filter((w) => masteredWordIds.has(w.id));
-      return shuffle(reviewable).slice(0, SESSION_LENGTH);
+      return shuffle(reviewable).slice(0, REVIEW_SESSION_LENGTH);
     }
-    const pending = levelWords.filter((w) => !masteredWordIds.has(w.id));
-    const pool = pending.length > 0 ? pending : levelWords;
-    // Shuffle so every word in the level gets practised, not just the first six.
-    return shuffle(pool).slice(0, SESSION_LENGTH);
+    const progressByWord = new Map(mastery.map((row) => [row.word_id, row]));
+    // A learning lesson covers the whole level. Never-read words come first so
+    // an interrupted lesson cannot repeatedly omit the same word.
+    return [...levelWords].sort((a, b) => {
+      const aCorrect = progressByWord.get(a.id)?.total_correct ?? 0;
+      const bCorrect = progressByWord.get(b.id)?.total_correct ?? 0;
+      return aCorrect - bCorrect || a.position - b.position;
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode, words, levelWords, masteredWordIds.size]);
+  }, [mode, words, levelWords, masteredWordIds.size, mastery]);
 
   const word: Word | undefined = queue[index];
 
@@ -266,10 +270,10 @@ function Session() {
     if (!word || busy) return;
     setBusy(true);
     try {
-      void record({ phoneme: null, kind: "blend", correct: true });
+      await record({ phoneme: null, kind: "blend", correct: true });
       setXp((x) => x + XP_WORD);
+      await finishWord(erroredThisWord);
       setPhase("celebrate");
-      void finishWord(erroredThisWord);
       await speakSequence([
         ...word.phonemes.map((p) => ({ text: p, phoneme: true })),
         { text: word.text },
