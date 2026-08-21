@@ -45,11 +45,19 @@ function LearningPath() {
   const masteredTotal = masteredIds.size;
   const streaks = useMemo(() => computeStreaks(attempts), [attempts]);
 
-  const nodes = levels.map((level) => {
+  const nodes = levels.map((level, index) => {
     const levelWords = words.filter((w) => w.level_id === level.id);
     const standing = levelStanding(levelWords, mastery);
     const row = levelProgress.find((p) => p.level_id === level.id);
-    const unlocked = level.position === 1 || Boolean(row?.unlocked);
+    const previousLevel = levels[index - 1];
+    const previousStanding = previousLevel
+      ? levelStanding(
+          words.filter((w) => w.level_id === previousLevel.id),
+          mastery,
+        )
+      : null;
+    const unlocked =
+      level.position === 1 || Boolean(row?.unlocked) || Boolean(previousStanding?.canAdvance);
     return {
       level,
       unlocked,
