@@ -233,15 +233,17 @@ function Session() {
     const target = word.phonemes[step];
     const correct = choice === target;
     setBusy(true);
+    setWrongChoice(null);
     try {
       void record({ phoneme: target ?? null, kind: "phoneme", correct });
       if (!correct) {
+        // Keep the wrong tile marked until the next tap so the mistake is visible.
         setWrongChoice(choice);
         setHint(true);
         setErroredThisWord(true);
+        setMistakes((m) => m + 1);
         setCombo(0);
         await speak(target ?? "", { phoneme: true });
-        setWrongChoice(null);
         return;
       }
       setHint(false);
