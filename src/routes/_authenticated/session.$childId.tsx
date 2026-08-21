@@ -7,7 +7,6 @@ import { supabase } from "@/integrations/supabase/client";
 import {
   avatarEmoji,
   buildChoices,
-  LEVEL_MASTERY_RATIO,
   MASTERY_STREAK,
   preloadWord,
   speak,
@@ -17,7 +16,14 @@ import {
   XP_PHONEME,
   XP_WORD,
 } from "@/lib/phonics";
-import { childProgressQuery, childrenQuery, contentQuery, type Word } from "@/lib/queries";
+import { levelStanding } from "@/lib/progress";
+import {
+  childProgressQuery,
+  childrenQuery,
+  contentQuery,
+  type Mastery,
+  type Word,
+} from "@/lib/queries";
 
 type Mode = "learn" | "review";
 type Search = { level?: string | undefined; mode: Mode };
