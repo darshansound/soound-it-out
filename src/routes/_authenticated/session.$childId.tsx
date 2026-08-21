@@ -177,41 +177,32 @@ function Session() {
 
       if (mode === "learn") {
         // Recompute from the database so unlocking never depends on stale state.
-        const { data: masteredRows } = await supabase
+        const { data: rows } = await supabase
           .from("word_mastery")
-          .select("word_id")
-          .eq("child_id", childId)
-          .not("mastered_at", "is", null);
-        const masteredNow = new Set((masteredRows ?? []).map((r) => r.word_id));
-        if (mastered) masteredNow.add(word.id);
-        const masteredInLevel = levelWords.filter((w) => masteredNow.has(w.id)).length;
-        const ratio = levelWords.length ? masteredInLevel / levelWords.length : 0;
-        const { data: levelRow } = await supabase
-          .from("level_progress")
-          .select("mastered_at")
-          .eq("child_id", childId)
-          .eq("level_id", activeLevel.id)
-          .maybeSingle();
-        if (ratio >= LEVEL_MASTERY_RATIO && !levelRow?.mastered_at) {
+          .select("*")
+          .eq("child_id", childId);
+        const standing = levelStanding((rows ?? []) as Mastery[], levelWords);
+        const next = levels.find((l) => l.position === activeLevel.position + 1);
+        if (standing.canAdvance) {
           await supabase.from("level_progress").upsert(
             {
               child_id: childId,
               level_id: activeLevel.id,
               unlocked: true,
-              mastered_at: new Date().toISOString(),
+              ...(standing.complete ? { mastered_at: new Date().toISOString() } : {}),
               updated_at: new Date().toISOString(),
             },
             { onConflict: "child_id,level_id" },
           );
-          const next = levels.find((l) => l.position === activeLevel.position + 1);
           if (next) {
+            const alreadyOpen = levelProgress.some((p) => p.level_id === next.id && p.unlocked);
             await supabase
               .from("level_progress")
               .upsert(
                 { child_id: childId, level_id: next.id, unlocked: true },
                 { onConflict: "child_id,level_id" },
               );
-            setLevelUp(true);
+            if (!alreadyOpen) setLevelUp(true);
           }
         }
       }
