@@ -7,7 +7,6 @@ import { supabase } from "@/integrations/supabase/client";
 import {
   avatarEmoji,
   buildChoices,
-  LEVEL_MASTERY_RATIO,
   MASTERY_STREAK,
   preloadWord,
   speak,
@@ -17,7 +16,14 @@ import {
   XP_PHONEME,
   XP_WORD,
 } from "@/lib/phonics";
-import { childProgressQuery, childrenQuery, contentQuery, type Word } from "@/lib/queries";
+import { levelStanding } from "@/lib/progress";
+import {
+  childProgressQuery,
+  childrenQuery,
+  contentQuery,
+  type Mastery,
+  type Word,
+} from "@/lib/queries";
 
 type Mode = "learn" | "review";
 type Search = { level?: string | undefined; mode: Mode };
@@ -68,6 +74,7 @@ function Session() {
   const [wrongChoice, setWrongChoice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [erroredThisWord, setErroredThisWord] = useState(false);
+  const [mistakes, setMistakes] = useState(0);
   const [justMastered, setJustMastered] = useState(false);
   const [levelUp, setLevelUp] = useState(false);
   const [xp, setXp] = useState(0);
@@ -177,41 +184,32 @@ function Session() {
 
       if (mode === "learn") {
         // Recompute from the database so unlocking never depends on stale state.
-        const { data: masteredRows } = await supabase
+        const { data: rows } = await supabase
           .from("word_mastery")
-          .select("word_id")
-          .eq("child_id", childId)
-          .not("mastered_at", "is", null);
-        const masteredNow = new Set((masteredRows ?? []).map((r) => r.word_id));
-        if (mastered) masteredNow.add(word.id);
-        const masteredInLevel = levelWords.filter((w) => masteredNow.has(w.id)).length;
-        const ratio = levelWords.length ? masteredInLevel / levelWords.length : 0;
-        const { data: levelRow } = await supabase
-          .from("level_progress")
-          .select("mastered_at")
-          .eq("child_id", childId)
-          .eq("level_id", activeLevel.id)
-          .maybeSingle();
-        if (ratio >= LEVEL_MASTERY_RATIO && !levelRow?.mastered_at) {
+          .select("*")
+          .eq("child_id", childId);
+        const standing = levelStanding(levelWords, (rows ?? []) as Mastery[]);
+        const next = levels.find((l) => l.position === activeLevel.position + 1);
+        if (standing.canAdvance) {
           await supabase.from("level_progress").upsert(
             {
               child_id: childId,
               level_id: activeLevel.id,
               unlocked: true,
-              mastered_at: new Date().toISOString(),
+              ...(standing.complete ? { mastered_at: new Date().toISOString() } : {}),
               updated_at: new Date().toISOString(),
             },
             { onConflict: "child_id,level_id" },
           );
-          const next = levels.find((l) => l.position === activeLevel.position + 1);
           if (next) {
+            const alreadyOpen = levelProgress.some((p) => p.level_id === next.id && p.unlocked);
             await supabase
               .from("level_progress")
               .upsert(
                 { child_id: childId, level_id: next.id, unlocked: true },
                 { onConflict: "child_id,level_id" },
               );
-            setLevelUp(true);
+            if (!alreadyOpen) setLevelUp(true);
           }
         }
       }
@@ -236,15 +234,17 @@ function Session() {
     const target = word.phonemes[step];
     const correct = choice === target;
     setBusy(true);
+    setWrongChoice(null);
     try {
       void record({ phoneme: target ?? null, kind: "phoneme", correct });
       if (!correct) {
+        // Keep the wrong tile marked until the next tap so the mistake is visible.
         setWrongChoice(choice);
         setHint(true);
         setErroredThisWord(true);
+        setMistakes((m) => m + 1);
         setCombo(0);
         await speak(target ?? "", { phoneme: true });
-        setWrongChoice(null);
         return;
       }
       setHint(false);
@@ -291,6 +291,7 @@ function Session() {
     setStep(0);
     setHint(false);
     setErroredThisWord(false);
+    setMistakes(0);
     setJustMastered(false);
     setLevelUp(false);
     setIndex((i) => i + 1);
@@ -396,8 +397,14 @@ function Session() {
                   🔊 Tap the sound you hear
                 </button>
                 {hint && (
-                  <p className="mt-3 text-base font-black text-primary">
-                    Nearly! Listen again — it&apos;s /{word.phonemes[step]}/
+                  <p className="mt-3 flex items-center gap-2 rounded-full bg-destructive/10 px-4 py-2 text-base font-black text-destructive">
+                    <span aria-hidden>❌</span> Not that one — listen again and try the sound /
+                    {word.phonemes[step]}/
+                  </p>
+                )}
+                {mistakes > 0 && (
+                  <p className="mt-2 text-xs font-bold text-muted-foreground">
+                    {mistakes} {mistakes === 1 ? "try" : "tries"} used on this word
                   </p>
                 )}
                 <div className="mt-6 flex flex-wrap justify-center gap-4">
@@ -406,13 +413,18 @@ function Session() {
                       key={c}
                       disabled={busy}
                       onClick={() => void handlePhoneme(c)}
-                      className={`h-24 w-24 rounded-3xl text-4xl font-black transition active:translate-y-1 sm:h-28 sm:w-28 ${
+                      className={`relative h-24 w-24 rounded-3xl text-4xl font-black transition active:translate-y-1 sm:h-28 sm:w-28 ${
                         wrongChoice === c
-                          ? "bg-destructive text-primary-foreground"
+                          ? "bg-destructive text-primary-foreground ring-4 ring-destructive/40"
                           : "bg-card shadow-[0_5px_0_0_oklch(0.88_0.02_90)] hover:-translate-y-0.5"
                       }`}
                     >
                       {c}
+                      {wrongChoice === c && (
+                        <span className="absolute -top-2 -right-2 text-2xl" aria-hidden>
+                          ❌
+                        </span>
+                      )}
                     </button>
                   ))}
                 </div>
