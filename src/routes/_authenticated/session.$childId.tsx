@@ -395,8 +395,14 @@ function Session() {
                   🔊 Tap the sound you hear
                 </button>
                 {hint && (
-                  <p className="mt-3 text-base font-black text-primary">
-                    Nearly! Listen again — it&apos;s /{word.phonemes[step]}/
+                  <p className="mt-3 flex items-center gap-2 rounded-full bg-destructive/10 px-4 py-2 text-base font-black text-destructive">
+                    <span aria-hidden>❌</span> Not that one — listen again and try the sound /
+                    {word.phonemes[step]}/
+                  </p>
+                )}
+                {mistakes > 0 && (
+                  <p className="mt-2 text-xs font-bold text-muted-foreground">
+                    {mistakes} {mistakes === 1 ? "try" : "tries"} used on this word
                   </p>
                 )}
                 <div className="mt-6 flex flex-wrap justify-center gap-4">
@@ -405,13 +411,18 @@ function Session() {
                       key={c}
                       disabled={busy}
                       onClick={() => void handlePhoneme(c)}
-                      className={`h-24 w-24 rounded-3xl text-4xl font-black transition active:translate-y-1 sm:h-28 sm:w-28 ${
+                      className={`relative h-24 w-24 rounded-3xl text-4xl font-black transition active:translate-y-1 sm:h-28 sm:w-28 ${
                         wrongChoice === c
-                          ? "bg-destructive text-primary-foreground"
+                          ? "bg-destructive text-primary-foreground ring-4 ring-destructive/40"
                           : "bg-card shadow-[0_5px_0_0_oklch(0.88_0.02_90)] hover:-translate-y-0.5"
                       }`}
                     >
                       {c}
+                      {wrongChoice === c && (
+                        <span className="absolute -top-2 -right-2 text-2xl" aria-hidden>
+                          ❌
+                        </span>
+                      )}
                     </button>
                   ))}
                 </div>
