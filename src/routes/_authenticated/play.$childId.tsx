@@ -137,23 +137,29 @@ function LearningPath() {
                     to="/session/$childId"
                     params={{ childId }}
                     search={{ level: node.level.id, mode: "learn" as const }}
-                    className="group relative flex h-24 w-24 items-center justify-center rounded-full bg-primary text-3xl font-black text-primary-foreground shadow-[0_6px_0_0_oklch(0.5_0.18_27)] transition active:translate-y-1 active:shadow-[0_2px_0_0_oklch(0.5_0.18_27)]"
-                    aria-label={`Start ${node.level.title}`}
+                    className={`group relative flex h-24 w-24 items-center justify-center rounded-full text-3xl font-black shadow-[0_6px_0_0_oklch(0.5_0.18_27)] transition active:translate-y-1 active:shadow-[0_2px_0_0_oklch(0.5_0.18_27)] ${
+                      node.finished
+                        ? "bg-accent text-accent-foreground shadow-[0_6px_0_0_oklch(0.78_0.09_180)]"
+                        : "bg-primary text-primary-foreground"
+                    }`}
+                    aria-label={`${node.level.title}${node.finished ? " completed" : ""} — start`}
                   >
-                    {node.complete ? "👑" : node.level.position}
-                    <svg className="absolute -inset-2" viewBox="0 0 100 100">
-                      <circle
-                        cx="50"
-                        cy="50"
-                        r="46"
-                        fill="none"
-                        stroke="oklch(0.9 0.09 180)"
-                        strokeWidth="6"
-                        strokeDasharray={`${ratio * 289} 289`}
-                        strokeLinecap="round"
-                        transform="rotate(-90 50 50)"
-                      />
-                    </svg>
+                    {node.complete ? "👑" : node.finished ? "✓" : node.level.position}
+                    {!node.finished && (
+                      <svg className="absolute -inset-2" viewBox="0 0 100 100">
+                        <circle
+                          cx="50"
+                          cy="50"
+                          r="46"
+                          fill="none"
+                          stroke="oklch(0.9 0.09 180)"
+                          strokeWidth="6"
+                          strokeDasharray={`${ratio * 289} 289`}
+                          strokeLinecap="round"
+                          transform="rotate(-90 50 50)"
+                        />
+                      </svg>
+                    )}
                   </Link>
                 ) : (
                   <div
@@ -165,8 +171,13 @@ function LearningPath() {
                 )}
                 <p className="mt-3 text-center text-sm font-bold">{node.level.title}</p>
                 <p className="text-xs font-semibold text-muted-foreground">
-                  {node.mastered}/{node.total} mastered · {node.practised}/{node.total} read
+                  {node.complete
+                    ? "👑 All words mastered"
+                    : node.finished
+                      ? `Completed · ${node.mastered}/${node.total} mastered`
+                      : `${node.practised}/${node.total} read · ${node.mastered}/${node.total} mastered`}
                 </p>
+
               </div>
             );
           })}
