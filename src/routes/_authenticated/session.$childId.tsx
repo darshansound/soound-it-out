@@ -321,7 +321,7 @@ function Session() {
     [word?.id, step, phase, activeLevel?.id],
   );
 
-  if (isLoading || !activeLevel) {
+  if (isLoading || !activeLevel || (queue.length === 0 && mode === "learn" && levelWords.length > 0)) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-secondary">
         <p className="text-muted-foreground">Getting ready…</p>
