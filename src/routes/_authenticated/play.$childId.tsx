@@ -73,9 +73,13 @@ function LearningPath() {
 
   // Write-through: persist any unlock the path is showing, so the stored state
   // always matches the screen (and never regresses on the next visit).
+  const syncedRef = useRef<string>("");
   useEffect(() => {
     const missing = nodes.filter((n) => n.unlocked && !n.unlockedInDb);
-    if (missing.length === 0) return;
+    const key = missing.map((n) => n.level.id).join(",");
+    if (missing.length === 0 || syncedRef.current === key) return;
+    syncedRef.current = key;
+
     void (async () => {
       await supabase.from("level_progress").upsert(
         missing.map((n) => ({
