@@ -61,7 +61,9 @@ function LearningPath() {
     return {
       level,
       unlocked,
-      complete: Boolean(row?.mastered_at) || standing.complete,
+      unlockedInDb: Boolean(row?.unlocked),
+      finished: standing.finished || Boolean(row?.mastered_at),
+      complete: standing.complete,
       canAdvance: standing.canAdvance,
       mastered: standing.mastered,
       practised: standing.practised,
@@ -69,35 +71,26 @@ function LearningPath() {
     };
   });
 
-  // Safety net: if a level is done but the next one never got unlocked, fix it here.
+  // Write-through: persist any unlock the path is showing, so the stored state
+  // always matches the screen (and never regresses on the next visit).
   useEffect(() => {
-    const stale = nodes.find(
-      (n) =>
-        n.canAdvance &&
-        nodes.some((m) => m.level.position === n.level.position + 1 && !m.unlocked),
-    );
-    if (!stale) return;
-    const next = levels.find((l) => l.position === stale.level.position + 1);
-    if (!next) return;
+    const missing = nodes.filter((n) => n.unlocked && !n.unlockedInDb);
+    if (missing.length === 0) return;
     void (async () => {
       await supabase.from("level_progress").upsert(
-        {
+        missing.map((n) => ({
           child_id: childId,
-          level_id: stale.level.id,
+          level_id: n.level.id,
           unlocked: true,
-          ...(stale.complete ? { mastered_at: new Date().toISOString() } : {}),
-        },
+          ...(n.complete ? { mastered_at: new Date().toISOString() } : {}),
+          updated_at: new Date().toISOString(),
+        })),
         { onConflict: "child_id,level_id" },
       );
-      await supabase
-        .from("level_progress")
-        .upsert(
-          { child_id: childId, level_id: next.id, unlocked: true },
-          { onConflict: "child_id,level_id" },
-        );
       await queryClient.invalidateQueries({ queryKey: ["progress", childId] });
     })();
-  }, [nodes, levels, childId, queryClient]);
+  }, [nodes, childId, queryClient]);
+
 
   return (
     <main className="min-h-screen bg-secondary pb-20">
