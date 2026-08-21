@@ -187,7 +187,7 @@ function Session() {
           .from("word_mastery")
           .select("*")
           .eq("child_id", childId);
-        const standing = levelStanding((rows ?? []) as Mastery[], levelWords);
+        const standing = levelStanding(levelWords, (rows ?? []) as Mastery[]);
         const next = levels.find((l) => l.position === activeLevel.position + 1);
         if (standing.canAdvance) {
           await supabase.from("level_progress").upsert(
