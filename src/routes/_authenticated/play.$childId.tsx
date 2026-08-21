@@ -56,8 +56,14 @@ function LearningPath() {
           mastery,
         )
       : null;
+    // Never re-lock: level 1, a stored unlock, a finished predecessor, or any
+    // practice already done on this level all keep it open.
     const unlocked =
-      level.position === 1 || Boolean(row?.unlocked) || Boolean(previousStanding?.canAdvance);
+      level.position === 1 ||
+      Boolean(row?.unlocked) ||
+      Boolean(previousStanding?.canAdvance) ||
+      standing.practised > 0;
+
     return {
       level,
       unlocked,
