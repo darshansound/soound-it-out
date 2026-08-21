@@ -74,6 +74,7 @@ function Session() {
   const [wrongChoice, setWrongChoice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [erroredThisWord, setErroredThisWord] = useState(false);
+  const [mistakes, setMistakes] = useState(0);
   const [justMastered, setJustMastered] = useState(false);
   const [levelUp, setLevelUp] = useState(false);
   const [xp, setXp] = useState(0);
