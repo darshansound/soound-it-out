@@ -291,6 +291,7 @@ function Session() {
     setStep(0);
     setHint(false);
     setErroredThisWord(false);
+    setMistakes(0);
     setJustMastered(false);
     setLevelUp(false);
     setIndex((i) => i + 1);
