@@ -164,7 +164,7 @@ function LearningPath() {
                 )}
                 <p className="mt-3 text-center text-sm font-bold">{node.level.title}</p>
                 <p className="text-xs font-semibold text-muted-foreground">
-                  {node.mastered}/{node.total} words mastered
+                  {node.mastered}/{node.total} mastered · {node.practised}/{node.total} read
                 </p>
               </div>
             );
