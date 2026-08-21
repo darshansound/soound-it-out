@@ -7,14 +7,16 @@ export type LevelStanding = {
   practised: number;
   /** Enough to open the next level. */
   canAdvance: boolean;
-  /** Fully mastered — earns the crown. */
+  /** Level is done — every word read, or 80% mastered. */
+  finished: boolean;
+  /** Every word fully mastered — earns the crown. */
   complete: boolean;
 };
 
 /**
- * A level opens the next one when the child has read at least 80% of its words
- * correctly once, or when 80% of its words are fully mastered. The stricter
- * mastery bar still decides the crown.
+ * A level is finished (and opens the next one) when every word in it has been
+ * read correctly at least once, or when 80% of its words are fully mastered.
+ * The crown needs every word mastered (3 clean reads each).
  */
 export function levelStanding(levelWords: Word[], mastery: Mastery[]): LevelStanding {
   const total = levelWords.length;
@@ -28,13 +30,14 @@ export function levelStanding(levelWords: Word[], mastery: Mastery[]): LevelStan
     if (row.total_correct > 0 || row.mastered_at) practised += 1;
   }
   const ratio = total ? mastered / total : 0;
-  const practisedRatio = total ? practised / total : 0;
-  const complete = total > 0 && ratio >= LEVEL_MASTERY_RATIO;
+  const finished = total > 0 && (practised >= total || ratio >= LEVEL_MASTERY_RATIO);
   return {
     total,
     mastered,
     practised,
-    complete,
-    canAdvance: total > 0 && (complete || practisedRatio >= LEVEL_MASTERY_RATIO),
+    finished,
+    complete: total > 0 && mastered >= total,
+    canAdvance: finished,
   };
 }
+
