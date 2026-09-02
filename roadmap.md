@@ -11,4 +11,5 @@
 - [ ] Custom domain: waiting on domain name from user
 - [ ] Publish after user tests the new practice depth
 - [x] Contact page (/contact) + messages table, footer link
+- [x] Privacy page (/privacy) + Terms page (/terms), footer links
 - [x] Level path: rings replaced with 3-star badges

@@ -157,6 +157,14 @@ function Landing() {
           Contact us
         </Link>
         <span className="px-2">·</span>
+        <Link to="/privacy" className="font-semibold hover:text-foreground">
+          Privacy
+        </Link>
+        <span className="px-2">·</span>
+        <Link to="/terms" className="font-semibold hover:text-foreground">
+          Terms
+        </Link>
+        <span className="px-2">·</span>
         <span>Sound It Out — phonics practice for young readers.</span>
       </footer>
 
