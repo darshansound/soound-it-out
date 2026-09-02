@@ -25,15 +25,16 @@ import {
   type Word,
 } from "@/lib/queries";
 
-type Mode = "learn" | "review";
+type Mode = "learn" | "review" | "tricky";
 type Search = { level?: string | undefined; mode: Mode };
 
-const REVIEW_SESSION_LENGTH = 6;
+const REVIEW_SESSION_LENGTH = 10;
+const TRICKY_SESSION_LENGTH = 10;
 
 export const Route = createFileRoute("/_authenticated/session/$childId")({
   validateSearch: (search: Record<string, unknown>): Search => ({
     level: typeof search["level"] === "string" ? search["level"] : undefined,
-    mode: search["mode"] === "review" ? "review" : "learn",
+    mode: search["mode"] === "review" ? "review" : search["mode"] === "tricky" ? "tricky" : "learn",
   }),
   head: () => ({
     meta: [
