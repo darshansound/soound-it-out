@@ -153,8 +153,13 @@ function Landing() {
       </main>
 
       <footer className="border-t border-border py-8 text-center text-sm text-muted-foreground">
-        Sound It Out — phonics practice for young readers.
+        <Link to="/contact" className="font-semibold hover:text-foreground">
+          Contact us
+        </Link>
+        <span className="px-2">·</span>
+        <span>Sound It Out — phonics practice for young readers.</span>
       </footer>
+
     </div>
   );
 }
