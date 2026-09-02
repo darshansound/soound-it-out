@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Progress } from "@/components/ui/progress";
 import { avatarEmoji, LEVEL_MASTERY_RATIO } from "@/lib/phonics";
 import { childProgressQuery, childrenQuery, contentQuery } from "@/lib/queries";
+import { computeStreaks, practiceMinutes, weakWords, weeklyActivity, wordsLearnedThisWeek } from "@/lib/stats";
 
 export const Route = createFileRoute("/_authenticated/children/$childId")({
   head: () => ({
@@ -48,6 +49,11 @@ function ChildProgress() {
   }
   const trickiest = [...errorsByPhoneme.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
   const wordById = new Map(words.map((w) => [w.id, w]));
+  const wordTextById = new Map(words.map((w) => [w.id, w.text]));
+  const streaks = computeStreaks(attempts);
+  const week = weeklyActivity(attempts);
+  const weekMax = Math.max(1, ...week.map((d) => d.words));
+  const trickyWords = weakWords(attempts, wordTextById);
 
   return (
     <main className="min-h-screen bg-background">
@@ -77,6 +83,67 @@ function ChildProgress() {
             </p>
           </div>
         </div>
+
+        <section className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <StatCard label="Day streak" value={`🔥 ${streaks.dayStreak}`} hint="days in a row" />
+          <StatCard label="Word streak" value={`⚡ ${streaks.wordStreak}`} hint={`best ${streaks.bestWordStreak}`} />
+          <StatCard label="This week" value={`📖 ${wordsLearnedThisWeek(mastery)}`} hint="words mastered" />
+          <StatCard label="Practice time" value={`⏱️ ${practiceMinutes(attempts)}`} hint="minutes total" />
+        </section>
+
+        <section className="mt-6 grid gap-4 lg:grid-cols-2">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">This week</CardTitle>
+              <CardDescription>Words practised per day · accuracy underneath</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="flex items-end gap-2">
+                {week.map((d, i) => (
+                  <div key={i} className="flex flex-1 flex-col items-center gap-1">
+                    <div className="flex h-24 w-full items-end">
+                      <div
+                        className={`w-full rounded-t-lg ${d.words > 0 ? "bg-primary/80" : "bg-muted"}`}
+                        style={{ height: `${d.words > 0 ? Math.max(8, (d.words / weekMax) * 100) : 6}%` }}
+                      />
+                    </div>
+                    <p className="text-xs font-semibold">{d.label}</p>
+                    <p className="text-[10px] text-muted-foreground">
+                      {d.accuracy == null ? "—" : `${d.accuracy}%`}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">Tricky words</CardTitle>
+              <CardDescription>Words with the most mistakes</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {trickyWords.length === 0 ? (
+                <p className="text-sm text-muted-foreground">No mistakes yet — amazing!</p>
+              ) : (
+                <>
+                  <div className="flex flex-wrap gap-2">
+                    {trickyWords.map((s) => (
+                      <span key={s.wordId} className="rounded-full bg-muted px-3 py-1 text-sm font-bold">
+                        {s.text} <span className="text-muted-foreground">×{s.errors}</span>
+                      </span>
+                    ))}
+                  </div>
+                  <Button asChild>
+                    <Link to="/session/$childId" params={{ childId }} search={{ mode: "tricky" }}>
+                      Practise these
+                    </Link>
+                  </Button>
+                </>
+              )}
+            </CardContent>
+          </Card>
+        </section>
 
         <section className="mt-10 grid gap-4 md:grid-cols-2">
           {levels.map((level) => {
@@ -170,5 +237,17 @@ function ChildProgress() {
         </section>
       </div>
     </main>
+  );
+}
+
+function StatCard({ label, value, hint }: { label: string; value: string; hint: string }) {
+  return (
+    <Card>
+      <CardContent className="px-4 py-3">
+        <p className="text-xs text-muted-foreground">{label}</p>
+        <p className="text-xl font-black">{value}</p>
+        <p className="text-xs text-muted-foreground">{hint}</p>
+      </CardContent>
+    </Card>
   );
 }

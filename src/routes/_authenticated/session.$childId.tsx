@@ -25,15 +25,16 @@ import {
   type Word,
 } from "@/lib/queries";
 
-type Mode = "learn" | "review";
+type Mode = "learn" | "review" | "tricky";
 type Search = { level?: string | undefined; mode: Mode };
 
-const REVIEW_SESSION_LENGTH = 6;
+const REVIEW_SESSION_LENGTH = 10;
+const TRICKY_SESSION_LENGTH = 10;
 
 export const Route = createFileRoute("/_authenticated/session/$childId")({
   validateSearch: (search: Record<string, unknown>): Search => ({
     level: typeof search["level"] === "string" ? search["level"] : undefined,
-    mode: search["mode"] === "review" ? "review" : "learn",
+    mode: search["mode"] === "review" ? "review" : search["mode"] === "tricky" ? "tricky" : "learn",
   }),
   head: () => ({
     meta: [
@@ -66,6 +67,7 @@ function Session() {
   const words = content?.words ?? [];
   const mastery = progress?.mastery ?? [];
   const levelProgress = progress?.levelProgress ?? [];
+  const attempts = progress?.attempts ?? [];
 
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<Phase>("segment");
@@ -79,7 +81,15 @@ function Session() {
   const [levelUp, setLevelUp] = useState(false);
   const [xp, setXp] = useState(0);
   const [combo, setCombo] = useState(0);
+  const [answers, setAnswers] = useState({ correct: 0, total: 0 });
   const startedAt = useRef<number>(Date.now());
+
+  // Latest attempt per word (attempts arrive newest-first).
+  const lastReadAt = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const a of attempts) if (!map.has(a.word_id)) map.set(a.word_id, a.created_at);
+    return map;
+  }, [attempts]);
 
   const masteredWordIds = useMemo(
     () => new Set(mastery.filter((m) => m.mastered_at).map((m) => m.word_id)),
@@ -108,14 +118,28 @@ function Session() {
       const reviewable = words.filter((w) => masteredWordIds.has(w.id));
       if (reviewable.length === 0) return;
       queueKey.current = key;
-      setQueue(shuffle(reviewable).slice(0, REVIEW_SESSION_LENGTH));
+      setQueue(bySpacedRepetition(reviewable, mastery, lastReadAt).slice(0, REVIEW_SESSION_LENGTH));
+      setIndex(0);
+      return;
+    }
+    if (mode === "tricky") {
+      const tricky = byMostMissed(words, attempts, TRICKY_SESSION_LENGTH);
+      if (tricky.length === 0) return;
+      queueKey.current = key;
+      setQueue(tricky);
       setIndex(0);
       return;
     }
     if (levelWords.length === 0) return;
     queueKey.current = key;
-    // Every word of the level, in order, exactly once.
-    setQueue([...levelWords].sort((a, b) => a.position - b.position));
+    if (levelStanding(levelWords, mastery).finished) {
+      // Repeat practice on a finished level: unmastered words first, then the
+      // words read least recently.
+      setQueue(byPracticePriority(levelWords, mastery, lastReadAt));
+    } else {
+      // First pass: every word of the level, in order, exactly once.
+      setQueue([...levelWords].sort((a, b) => a.position - b.position));
+    }
     setIndex(0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, activeLevel?.id, levelWords, words, masteredWordIds.size]);
@@ -248,6 +272,7 @@ function Session() {
     setWrongChoice(null);
     try {
       void record({ phoneme: target ?? null, kind: "phoneme", correct });
+      setAnswers((a) => ({ correct: a.correct + (correct ? 1 : 0), total: a.total + 1 }));
       if (!correct) {
         // Keep the wrong tile marked until the next tap so the mistake is visible.
         setWrongChoice(choice);
@@ -278,6 +303,7 @@ function Session() {
     setBusy(true);
     try {
       await record({ phoneme: null, kind: "blend", correct: true });
+      setAnswers((a) => ({ correct: a.correct + 1, total: a.total + 1 }));
       setXp((x) => x + XP_WORD);
       await finishWord(erroredThisWord);
       setPhase("celebrate");
@@ -371,7 +397,7 @@ function Session() {
       </header>
 
       <p className="text-center text-xs font-bold tracking-wide text-muted-foreground uppercase">
-        {mode === "review" ? "Word review" : activeLevel.title} · word {Math.min(index + 1, queue.length)}/
+        {mode === "review" ? "Word review" : mode === "tricky" ? "Tricky words" : activeLevel.title} · word {Math.min(index + 1, queue.length)}/
         {queue.length}
         {combo >= 3 && <span className="ml-2 text-primary">🔥 {combo} in a row!</span>}
       </p>
@@ -483,7 +509,8 @@ function Session() {
             <p className="text-7xl">🎊</p>
             <h1 className="mt-4 text-3xl font-black">Lesson complete!</h1>
             <p className="mt-2 text-lg font-semibold text-muted-foreground">
-              {xp} XP earned · {queue.length} words practised
+              {xp} XP earned · {queue.length} words {mode === "review" ? "reviewed" : "practised"}
+              {answers.total > 0 && ` · ${Math.round((answers.correct / answers.total) * 100)}% accuracy`}
             </p>
             <div className="mt-8 flex flex-col gap-3">
               <button
@@ -502,11 +529,42 @@ function Session() {
   );
 }
 
-function shuffle<T>(items: T[]): T[] {
-  const copy = [...items];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j]!, copy[i]!];
+/**
+ * Effective "last practised" timestamp: never-read words sort oldest, and each
+ * past mistake pushes the word a day older so it comes back sooner.
+ */
+function effectiveLastRead(w: Word, mastery: Mastery[], lastReadAt: Map<string, string>): number {
+  const base = lastReadAt.has(w.id) ? Date.parse(lastReadAt.get(w.id)!) : 0;
+  const errors = mastery.find((m) => m.word_id === w.id)?.total_errors ?? 0;
+  return base - errors * 24 * 60 * 60 * 1000;
+}
+
+/** Spaced repetition: least-recently practised (and most-missed) words first. */
+function bySpacedRepetition(words: Word[], mastery: Mastery[], lastReadAt: Map<string, string>): Word[] {
+  return [...words].sort(
+    (a, b) => effectiveLastRead(a, mastery, lastReadAt) - effectiveLastRead(b, mastery, lastReadAt),
+  );
+}
+
+/** Repeat practice on a finished level: unmastered words first, then stale ones. */
+function byPracticePriority(words: Word[], mastery: Mastery[], lastReadAt: Map<string, string>): Word[] {
+  const mastered = new Set(mastery.filter((m) => m.mastered_at).map((m) => m.word_id));
+  const byStale = (a: Word, b: Word) =>
+    effectiveLastRead(a, mastery, lastReadAt) - effectiveLastRead(b, mastery, lastReadAt);
+  return [
+    ...words.filter((w) => !mastered.has(w.id)).sort(byStale),
+    ...words.filter((w) => mastered.has(w.id)).sort(byStale),
+  ];
+}
+
+/** Words with the most recorded mistakes, most-missed first. */
+function byMostMissed(words: Word[], attempts: { word_id: string; correct: boolean }[], limit: number): Word[] {
+  const errors = new Map<string, number>();
+  for (const a of attempts) {
+    if (!a.correct) errors.set(a.word_id, (errors.get(a.word_id) ?? 0) + 1);
   }
-  return copy;
+  return words
+    .filter((w) => (errors.get(w.id) ?? 0) > 0)
+    .sort((a, b) => (errors.get(b.id) ?? 0) - (errors.get(a.id) ?? 0))
+    .slice(0, limit);
 }
