@@ -239,3 +239,15 @@ function ChildProgress() {
     </main>
   );
 }
+
+function StatCard({ label, value, hint }: { label: string; value: string; hint: string }) {
+  return (
+    <Card>
+      <CardContent className="px-4 py-3">
+        <p className="text-xs text-muted-foreground">{label}</p>
+        <p className="text-xl font-black">{value}</p>
+        <p className="text-xs text-muted-foreground">{hint}</p>
+      </CardContent>
+    </Card>
+  );
+}
