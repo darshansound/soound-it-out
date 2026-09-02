@@ -1,4 +1,4 @@
-import type { Attempt } from "@/lib/queries";
+import type { Attempt, Mastery } from "@/lib/queries";
 
 export type Streaks = {
   /** Consecutive days (up to today) with at least one recorded attempt. */
