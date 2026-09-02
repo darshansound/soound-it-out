@@ -10,3 +10,5 @@
 - [x] Child progress page: streak cards, weekly activity chart, tricky words + "Practise these"
 - [ ] Custom domain: waiting on domain name from user
 - [ ] Publish after user tests the new practice depth
+- [x] Contact page (/contact) + messages table, footer link
+- [x] Level path: rings replaced with 3-star badges
