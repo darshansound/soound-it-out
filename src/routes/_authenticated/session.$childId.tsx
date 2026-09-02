@@ -529,15 +529,6 @@ function Session() {
   );
 }
 
-function shuffle<T>(items: T[]): T[] {
-  const copy = [...items];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j]!, copy[i]!];
-  }
-  return copy;
-}
-
 /**
  * Effective "last practised" timestamp: never-read words sort oldest, and each
  * past mistake pushes the word a day older so it comes back sooner.

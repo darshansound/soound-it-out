@@ -17,8 +17,9 @@ import {
 } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { AVATARS, avatarEmoji } from "@/lib/phonics";
-import { childProgressQuery, childrenQuery } from "@/lib/queries";
-import { computeStreaks } from "@/lib/stats";
+import { childProgressQuery, childrenQuery, contentQuery } from "@/lib/queries";
+import { levelStanding } from "@/lib/progress";
+import { childStatus, computeStreaks, wordsLearnedThisWeek } from "@/lib/stats";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
@@ -212,15 +213,29 @@ function Dashboard() {
 }
 
 function ChildStreaks({ childId }: { childId: string }) {
+  const { data: content } = useQuery(contentQuery);
   const { data } = useQuery(childProgressQuery(childId));
-  const streaks = computeStreaks(data?.attempts ?? []);
-  const mastered = (data?.mastery ?? []).filter((m) => m.mastered_at).length;
+  const attempts = data?.attempts ?? [];
+  const mastery = data?.mastery ?? [];
+  const streaks = computeStreaks(attempts);
+  const thisWeek = wordsLearnedThisWeek(mastery);
+  const levels = content?.levels ?? [];
+  const words = content?.words ?? [];
+  const currentLevel = levels.find(
+    (l) => !levelStanding(words.filter((w) => w.level_id === l.id), mastery).finished,
+  );
   return (
-    <div className="grid grid-cols-2 gap-2 text-sm">
-      <Metric label="Day streak" value={`🔥 ${streaks.dayStreak}`} />
-      <Metric label="Word streak" value={`⚡ ${streaks.wordStreak}`} />
-      <Metric label="Best streak" value={`🏆 ${streaks.bestWordStreak}`} />
-      <Metric label="Words mastered" value={`🏅 ${mastered}`} />
+    <div className="space-y-2">
+      <div className="grid grid-cols-2 gap-2 text-sm">
+        <Metric label="Day streak" value={`🔥 ${streaks.dayStreak}`} />
+        <Metric label="Word streak" value={`⚡ ${streaks.wordStreak}`} />
+        <Metric label="This week" value={`📖 ${thisWeek}`} />
+        <Metric
+          label="Current level"
+          value={currentLevel ? `🧗 ${currentLevel.position}` : "🎉 Done!"}
+        />
+      </div>
+      <p className="text-xs text-muted-foreground">{childStatus(attempts)}</p>
     </div>
   );
 }
