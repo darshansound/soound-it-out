@@ -136,6 +136,7 @@ function LearningPath() {
           {nodes.map((node, i) => {
             const offset = [0, 64, 0, -64][i % 4] ?? 0;
             const ratio = node.total ? node.mastered / node.total : 0;
+            const stars = node.complete ? 3 : ratio >= 0.66 ? 2 : ratio >= 0.33 ? 1 : 0;
             return (
               <div
                 key={node.level.id}
@@ -152,24 +153,9 @@ function LearningPath() {
                         ? "bg-accent text-accent-foreground shadow-[0_6px_0_0_oklch(0.78_0.09_180)]"
                         : "bg-primary text-primary-foreground"
                     }`}
-                    aria-label={`${node.level.title}${node.finished ? " completed" : ""} — start`}
+                    aria-label={`${node.level.title}${node.finished ? " completed" : ""} — ${stars} of 3 stars — start`}
                   >
                     {node.complete ? "👑" : node.finished ? "✓" : node.level.position}
-                    {!node.finished && (
-                      <svg className="absolute -inset-2" viewBox="0 0 100 100">
-                        <circle
-                          cx="50"
-                          cy="50"
-                          r="46"
-                          fill="none"
-                          stroke="oklch(0.9 0.09 180)"
-                          strokeWidth="6"
-                          strokeDasharray={`${ratio * 289} 289`}
-                          strokeLinecap="round"
-                          transform="rotate(-90 50 50)"
-                        />
-                      </svg>
-                    )}
                   </Link>
                 ) : (
                   <div
@@ -179,7 +165,23 @@ function LearningPath() {
                     🔒
                   </div>
                 )}
-                <p className="mt-3 text-center text-sm font-bold">{node.level.title}</p>
+
+                {node.unlocked && (
+                  <div className="mt-2 flex gap-1" aria-hidden="true">
+                    {[0, 1, 2].map((s) => (
+                      <span
+                        key={s}
+                        className={`text-lg leading-none transition ${
+                          s < stars ? "scale-110 opacity-100" : "opacity-25 grayscale"
+                        }`}
+                      >
+                        ⭐
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                <p className="mt-2 text-center text-sm font-bold">{node.level.title}</p>
                 <p className="text-xs font-semibold text-muted-foreground">
                   {node.complete
                     ? "👑 All words mastered"
@@ -191,6 +193,7 @@ function LearningPath() {
               </div>
             );
           })}
+
         </div>
 
         <div className="mt-12 rounded-3xl bg-card p-6 text-center shadow-sm">
