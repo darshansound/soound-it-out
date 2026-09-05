@@ -37,6 +37,8 @@ function LearningPath() {
   const { data: children = [] } = useQuery(childrenQuery);
   const { data: content } = useQuery(contentQuery);
   const { data: progress } = useQuery(childProgressQuery(childId));
+  const { data: stickers = [] } = useQuery(childStickersQuery(childId));
+
 
   const child = children.find((c) => c.id === childId);
   const levels = content?.levels ?? [];
@@ -52,6 +54,15 @@ function LearningPath() {
   const xp = useMemo(() => attempts.filter((a) => a.correct).length * 5, [attempts]);
   const masteredTotal = masteredIds.size;
   const streaks = useMemo(() => computeStreaks(attempts), [attempts]);
+  const stickerCount = stickers.length;
+
+  const mascot: { pose: MascotPose; says: string } =
+    streaks.dayStreak >= 2
+      ? { pose: "cheer", says: `${streaks.dayStreak} days in a row — amazing!` }
+      : masteredTotal >= 1
+        ? { pose: "star", says: `You have mastered ${masteredTotal} words. Let's do more!` }
+        : { pose: "wave", says: "Hi, I'm Ellie! Let's sound out some words." };
+
 
   const nodes = levels.map((level, index) => {
     const levelWords = words.filter((w) => w.level_id === level.id);
