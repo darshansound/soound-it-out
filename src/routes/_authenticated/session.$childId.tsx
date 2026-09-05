@@ -65,6 +65,8 @@ function Session() {
   const { data: children = [] } = useQuery(childrenQuery);
   const { data: content } = useQuery(contentQuery);
   const { data: progress, isLoading } = useQuery(childProgressQuery(childId));
+  const { data: stickers = [] } = useQuery(childStickersQuery(childId));
+
 
   const child = children.find((c) => c.id === childId);
   const levels = content?.levels ?? [];
@@ -87,6 +89,10 @@ function Session() {
   const [combo, setCombo] = useState(0);
   const [answers, setAnswers] = useState({ correct: 0, total: 0 });
   const startedAt = useRef<number>(Date.now());
+  const [reward, setReward] = useState<Sticker | null>(null);
+  const [boxOpen, setBoxOpen] = useState(false);
+  const awardedRef = useRef(false);
+
 
   // Latest attempt per word (attempts arrive newest-first).
   const lastReadAt = useMemo(() => {
