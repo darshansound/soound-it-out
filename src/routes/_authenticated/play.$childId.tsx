@@ -118,12 +118,22 @@ function LearningPath() {
             <Stat icon="🏅" value={`${masteredTotal} mastered`} />
             <Stat icon="🔥" value={`${streaks.dayStreak}d`} />
           </div>
-          <Link
-            to="/dashboard"
-            className="rounded-full bg-card px-3 py-2 text-xs font-bold text-muted-foreground shadow-sm"
-          >
-            Grown-ups
-          </Link>
+          <div className="flex items-center gap-2">
+            <Link
+              to="/stickers/$childId"
+              params={{ childId }}
+              className="rounded-full bg-card px-3 py-2 text-xs font-bold shadow-sm"
+              aria-label="Sticker book"
+            >
+              🎟️ {stickerCount}
+            </Link>
+            <Link
+              to="/dashboard"
+              className="rounded-full bg-card px-3 py-2 text-xs font-bold text-muted-foreground shadow-sm"
+            >
+              Grown-ups
+            </Link>
+          </div>
         </div>
       </header>
 
@@ -131,6 +141,12 @@ function LearningPath() {
         <h1 className="text-center text-3xl font-black tracking-tight">
           {child ? `${child.name}'s path` : "Learning path"}
         </h1>
+
+        <div className="mt-4 flex justify-center">
+          <Mascot pose={mascot.pose} says={mascot.says} size={92} />
+        </div>
+
+
 
         <div className="mt-10 flex flex-col items-center gap-8">
           {nodes.map((node, i) => {
