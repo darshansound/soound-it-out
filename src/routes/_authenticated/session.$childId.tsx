@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { Mascot } from "@/components/Mascot";
 import { Progress } from "@/components/ui/progress";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -20,10 +21,13 @@ import { levelStanding } from "@/lib/progress";
 import {
   childProgressQuery,
   childrenQuery,
+  childStickersQuery,
   contentQuery,
   type Mastery,
   type Word,
 } from "@/lib/queries";
+import { drawSticker, type Sticker } from "@/lib/stickers";
+
 
 type Mode = "learn" | "review" | "tricky";
 type Search = { level?: string | undefined; mode: Mode };
