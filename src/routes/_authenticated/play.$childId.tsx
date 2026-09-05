@@ -250,6 +250,23 @@ function LearningPath() {
             </Link>
           )}
         </div>
+
+        <Link
+          to="/stickers/$childId"
+          params={{ childId }}
+          className="mt-6 flex items-center justify-between rounded-3xl bg-card p-6 shadow-sm"
+        >
+          <span>
+            <span className="block text-xl font-black">🎟️ Sticker book</span>
+            <span className="block text-sm text-muted-foreground">
+              {stickerCount} of {STICKERS.length} stickers collected
+            </span>
+          </span>
+          <span className="text-3xl" aria-hidden>
+            →
+          </span>
+        </Link>
+
       </div>
     </main>
   );
