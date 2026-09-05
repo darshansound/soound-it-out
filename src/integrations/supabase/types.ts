@@ -62,6 +62,35 @@ export type Database = {
           },
         ]
       }
+      child_stickers: {
+        Row: {
+          child_id: string
+          earned_at: string
+          id: string
+          sticker_id: string
+        }
+        Insert: {
+          child_id: string
+          earned_at?: string
+          id?: string
+          sticker_id: string
+        }
+        Update: {
+          child_id?: string
+          earned_at?: string
+          id?: string
+          sticker_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "child_stickers_child_id_fkey"
+            columns: ["child_id"]
+            isOneToOne: false
+            referencedRelation: "children"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       children: {
         Row: {
           avatar: string
