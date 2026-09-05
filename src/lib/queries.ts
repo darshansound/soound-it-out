@@ -102,3 +102,23 @@ export const childProgressQuery = (childId: string) =>
       return { mastery, levelProgress, attempts };
     },
   });
+
+export type ChildSticker = {
+  id: string;
+  child_id: string;
+  sticker_id: string;
+  earned_at: string;
+};
+
+export const childStickersQuery = (childId: string) =>
+  queryOptions({
+    queryKey: ["stickers", childId],
+    queryFn: async () =>
+      unwrap<ChildSticker[]>(
+        await supabase
+          .from("child_stickers")
+          .select("*")
+          .eq("child_id", childId)
+          .order("earned_at", { ascending: false }),
+      ),
+  });
