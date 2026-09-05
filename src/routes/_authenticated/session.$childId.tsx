@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { Mascot } from "@/components/Mascot";
 import { Progress } from "@/components/ui/progress";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -20,10 +21,13 @@ import { levelStanding } from "@/lib/progress";
 import {
   childProgressQuery,
   childrenQuery,
+  childStickersQuery,
   contentQuery,
   type Mastery,
   type Word,
 } from "@/lib/queries";
+import { drawSticker, type Sticker } from "@/lib/stickers";
+
 
 type Mode = "learn" | "review" | "tricky";
 type Search = { level?: string | undefined; mode: Mode };
@@ -61,6 +65,8 @@ function Session() {
   const { data: children = [] } = useQuery(childrenQuery);
   const { data: content } = useQuery(contentQuery);
   const { data: progress, isLoading } = useQuery(childProgressQuery(childId));
+  const { data: stickers = [] } = useQuery(childStickersQuery(childId));
+
 
   const child = children.find((c) => c.id === childId);
   const levels = content?.levels ?? [];
@@ -83,6 +89,10 @@ function Session() {
   const [combo, setCombo] = useState(0);
   const [answers, setAnswers] = useState({ correct: 0, total: 0 });
   const startedAt = useRef<number>(Date.now());
+  const [reward, setReward] = useState<Sticker | null>(null);
+  const [boxOpen, setBoxOpen] = useState(false);
+  const awardedRef = useRef(false);
+
 
   // Latest attempt per word (attempts arrive newest-first).
   const lastReadAt = useMemo(() => {
@@ -161,6 +171,27 @@ function Session() {
   }, [levels, levelProgress, childId, queryClient]);
 
   useEffect(() => stopSpeech, []);
+
+  // Surprise sticker: one per level finished, handed out at the end of a lesson.
+  useEffect(() => {
+    if (phase !== "done" || mode !== "learn" || awardedRef.current) return;
+    if (levels.length === 0 || words.length === 0) return;
+    const finishedLevels = levels.filter(
+      (l) => levelStanding(words.filter((w) => w.level_id === l.id), mastery).finished,
+    ).length;
+    if (finishedLevels <= stickers.length) return;
+    const picked = drawSticker(new Set(stickers.map((s) => s.sticker_id)));
+    if (!picked) return;
+    awardedRef.current = true;
+    setReward(picked);
+    void (async () => {
+      await supabase
+        .from("child_stickers")
+        .insert({ child_id: childId, sticker_id: picked.id });
+      await queryClient.invalidateQueries({ queryKey: ["stickers", childId] });
+    })();
+  }, [phase, mode, levels, words, mastery, stickers, childId, queryClient]);
+
 
   // Speak the current target sound when the word or step changes.
   useEffect(() => {
@@ -483,8 +514,9 @@ function Session() {
             )}
 
             {phase === "celebrate" && (
-              <div className="text-center">
-                <p className="text-7xl">{levelUp ? "🏆" : justMastered ? "🌟" : "🎉"}</p>
+              <div className="flex flex-col items-center text-center">
+                <Mascot pose={levelUp || justMastered ? "cheer" : "star"} size={110} bounce />
+                <p className="mt-2 text-6xl">{levelUp ? "🏆" : justMastered ? "🌟" : "🎉"}</p>
                 <p className="mt-4 text-5xl font-black">{word.text}</p>
                 <p className="mt-2 text-lg font-semibold text-muted-foreground">
                   {levelUp
@@ -505,14 +537,54 @@ function Session() {
         )}
 
         {phase === "done" && (
-          <div className="text-center">
-            <p className="text-7xl">🎊</p>
+          <div className="flex flex-col items-center text-center">
+            <Mascot pose="cheer" size={110} />
+            <p className="mt-2 text-6xl">🎊</p>
             <h1 className="mt-4 text-3xl font-black">Lesson complete!</h1>
             <p className="mt-2 text-lg font-semibold text-muted-foreground">
               {xp} XP earned · {queue.length} words {mode === "review" ? "reviewed" : "practised"}
               {answers.total > 0 && ` · ${Math.round((answers.correct / answers.total) * 100)}% accuracy`}
             </p>
+
+            {reward && (
+              <div className="mt-8 w-full max-w-xs rounded-3xl bg-card p-6 shadow-sm">
+                {boxOpen ? (
+                  <>
+                    <p className="animate-bounce text-7xl" aria-hidden>
+                      {reward.emoji}
+                    </p>
+                    <p className="mt-3 text-xl font-black">{reward.name}</p>
+                    <p className="text-sm font-semibold text-muted-foreground">
+                      New sticker added to your book!
+                    </p>
+                    <Link
+                      to="/stickers/$childId"
+                      params={{ childId }}
+                      className="mt-4 inline-block rounded-full bg-accent px-6 py-3 text-base font-black text-accent-foreground shadow-[0_4px_0_0_oklch(0.78_0.09_180)]"
+                    >
+                      See my sticker book
+                    </Link>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-lg font-black">A surprise sticker!</p>
+                    <button
+                      onClick={() => setBoxOpen(true)}
+                      className="mt-3 text-7xl transition hover:scale-110 active:scale-95"
+                      aria-label="Open the mystery box"
+                    >
+                      🎁
+                    </button>
+                    <p className="mt-2 text-sm font-semibold text-muted-foreground">
+                      Tap the box to open it
+                    </p>
+                  </>
+                )}
+              </div>
+            )}
+
             <div className="mt-8 flex flex-col gap-3">
+
               <button
                 onClick={() =>
                   navigate({ to: "/play/$childId", params: { childId } })

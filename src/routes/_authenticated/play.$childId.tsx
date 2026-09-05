@@ -2,11 +2,19 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef } from "react";
 
+import { Mascot, type MascotPose } from "@/components/Mascot";
 import { supabase } from "@/integrations/supabase/client";
 import { avatarEmoji } from "@/lib/phonics";
 import { levelStanding } from "@/lib/progress";
-import { childProgressQuery, childrenQuery, contentQuery } from "@/lib/queries";
+import {
+  childProgressQuery,
+  childrenQuery,
+  childStickersQuery,
+  contentQuery,
+} from "@/lib/queries";
+import { STICKERS } from "@/lib/stickers";
 import { computeStreaks } from "@/lib/stats";
+
 
 export const Route = createFileRoute("/_authenticated/play/$childId")({
   head: () => ({
@@ -29,6 +37,8 @@ function LearningPath() {
   const { data: children = [] } = useQuery(childrenQuery);
   const { data: content } = useQuery(contentQuery);
   const { data: progress } = useQuery(childProgressQuery(childId));
+  const { data: stickers = [] } = useQuery(childStickersQuery(childId));
+
 
   const child = children.find((c) => c.id === childId);
   const levels = content?.levels ?? [];
@@ -44,6 +54,15 @@ function LearningPath() {
   const xp = useMemo(() => attempts.filter((a) => a.correct).length * 5, [attempts]);
   const masteredTotal = masteredIds.size;
   const streaks = useMemo(() => computeStreaks(attempts), [attempts]);
+  const stickerCount = stickers.length;
+
+  const mascot: { pose: MascotPose; says: string } =
+    streaks.dayStreak >= 2
+      ? { pose: "cheer", says: `${streaks.dayStreak} days in a row — amazing!` }
+      : masteredTotal >= 1
+        ? { pose: "star", says: `You have mastered ${masteredTotal} words. Let's do more!` }
+        : { pose: "wave", says: "Hi, I'm Ellie! Let's sound out some words." };
+
 
   const nodes = levels.map((level, index) => {
     const levelWords = words.filter((w) => w.level_id === level.id);
@@ -118,12 +137,22 @@ function LearningPath() {
             <Stat icon="🏅" value={`${masteredTotal} mastered`} />
             <Stat icon="🔥" value={`${streaks.dayStreak}d`} />
           </div>
-          <Link
-            to="/dashboard"
-            className="rounded-full bg-card px-3 py-2 text-xs font-bold text-muted-foreground shadow-sm"
-          >
-            Grown-ups
-          </Link>
+          <div className="flex items-center gap-2">
+            <Link
+              to="/stickers/$childId"
+              params={{ childId }}
+              className="rounded-full bg-card px-3 py-2 text-xs font-bold shadow-sm"
+              aria-label="Sticker book"
+            >
+              🎟️ {stickerCount}
+            </Link>
+            <Link
+              to="/dashboard"
+              className="rounded-full bg-card px-3 py-2 text-xs font-bold text-muted-foreground shadow-sm"
+            >
+              Grown-ups
+            </Link>
+          </div>
         </div>
       </header>
 
@@ -131,6 +160,12 @@ function LearningPath() {
         <h1 className="text-center text-3xl font-black tracking-tight">
           {child ? `${child.name}'s path` : "Learning path"}
         </h1>
+
+        <div className="mt-4 flex justify-center">
+          <Mascot pose={mascot.pose} says={mascot.says} size={92} />
+        </div>
+
+
 
         <div className="mt-10 flex flex-col items-center gap-8">
           {nodes.map((node, i) => {
@@ -215,6 +250,23 @@ function LearningPath() {
             </Link>
           )}
         </div>
+
+        <Link
+          to="/stickers/$childId"
+          params={{ childId }}
+          className="mt-6 flex items-center justify-between rounded-3xl bg-card p-6 shadow-sm"
+        >
+          <span>
+            <span className="block text-xl font-black">🎟️ Sticker book</span>
+            <span className="block text-sm text-muted-foreground">
+              {stickerCount} of {STICKERS.length} stickers collected
+            </span>
+          </span>
+          <span className="text-3xl" aria-hidden>
+            →
+          </span>
+        </Link>
+
       </div>
     </main>
   );
