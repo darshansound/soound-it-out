@@ -2,11 +2,19 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef } from "react";
 
+import { Mascot, type MascotPose } from "@/components/Mascot";
 import { supabase } from "@/integrations/supabase/client";
 import { avatarEmoji } from "@/lib/phonics";
 import { levelStanding } from "@/lib/progress";
-import { childProgressQuery, childrenQuery, contentQuery } from "@/lib/queries";
+import {
+  childProgressQuery,
+  childrenQuery,
+  childStickersQuery,
+  contentQuery,
+} from "@/lib/queries";
+import { STICKERS } from "@/lib/stickers";
 import { computeStreaks } from "@/lib/stats";
+
 
 export const Route = createFileRoute("/_authenticated/play/$childId")({
   head: () => ({
