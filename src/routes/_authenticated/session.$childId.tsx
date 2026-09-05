@@ -172,6 +172,27 @@ function Session() {
 
   useEffect(() => stopSpeech, []);
 
+  // Surprise sticker: one per level finished, handed out at the end of a lesson.
+  useEffect(() => {
+    if (phase !== "done" || mode !== "learn" || awardedRef.current) return;
+    if (levels.length === 0 || words.length === 0) return;
+    const finishedLevels = levels.filter(
+      (l) => levelStanding(words.filter((w) => w.level_id === l.id), mastery).finished,
+    ).length;
+    if (finishedLevels <= stickers.length) return;
+    const picked = drawSticker(new Set(stickers.map((s) => s.sticker_id)));
+    if (!picked) return;
+    awardedRef.current = true;
+    setReward(picked);
+    void (async () => {
+      await supabase
+        .from("child_stickers")
+        .insert({ child_id: childId, sticker_id: picked.id });
+      await queryClient.invalidateQueries({ queryKey: ["stickers", childId] });
+    })();
+  }, [phase, mode, levels, words, mastery, stickers, childId, queryClient]);
+
+
   // Speak the current target sound when the word or step changes.
   useEffect(() => {
     startedAt.current = Date.now();
