@@ -514,8 +514,9 @@ function Session() {
             )}
 
             {phase === "celebrate" && (
-              <div className="text-center">
-                <p className="text-7xl">{levelUp ? "🏆" : justMastered ? "🌟" : "🎉"}</p>
+              <div className="flex flex-col items-center text-center">
+                <Mascot pose={levelUp || justMastered ? "cheer" : "star"} size={110} bounce />
+                <p className="mt-2 text-6xl">{levelUp ? "🏆" : justMastered ? "🌟" : "🎉"}</p>
                 <p className="mt-4 text-5xl font-black">{word.text}</p>
                 <p className="mt-2 text-lg font-semibold text-muted-foreground">
                   {levelUp
@@ -536,14 +537,54 @@ function Session() {
         )}
 
         {phase === "done" && (
-          <div className="text-center">
-            <p className="text-7xl">🎊</p>
+          <div className="flex flex-col items-center text-center">
+            <Mascot pose="cheer" size={110} />
+            <p className="mt-2 text-6xl">🎊</p>
             <h1 className="mt-4 text-3xl font-black">Lesson complete!</h1>
             <p className="mt-2 text-lg font-semibold text-muted-foreground">
               {xp} XP earned · {queue.length} words {mode === "review" ? "reviewed" : "practised"}
               {answers.total > 0 && ` · ${Math.round((answers.correct / answers.total) * 100)}% accuracy`}
             </p>
+
+            {reward && (
+              <div className="mt-8 w-full max-w-xs rounded-3xl bg-card p-6 shadow-sm">
+                {boxOpen ? (
+                  <>
+                    <p className="animate-bounce text-7xl" aria-hidden>
+                      {reward.emoji}
+                    </p>
+                    <p className="mt-3 text-xl font-black">{reward.name}</p>
+                    <p className="text-sm font-semibold text-muted-foreground">
+                      New sticker added to your book!
+                    </p>
+                    <Link
+                      to="/stickers/$childId"
+                      params={{ childId }}
+                      className="mt-4 inline-block rounded-full bg-accent px-6 py-3 text-base font-black text-accent-foreground shadow-[0_4px_0_0_oklch(0.78_0.09_180)]"
+                    >
+                      See my sticker book
+                    </Link>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-lg font-black">A surprise sticker!</p>
+                    <button
+                      onClick={() => setBoxOpen(true)}
+                      className="mt-3 text-7xl transition hover:scale-110 active:scale-95"
+                      aria-label="Open the mystery box"
+                    >
+                      🎁
+                    </button>
+                    <p className="mt-2 text-sm font-semibold text-muted-foreground">
+                      Tap the box to open it
+                    </p>
+                  </>
+                )}
+              </div>
+            )}
+
             <div className="mt-8 flex flex-col gap-3">
+
               <button
                 onClick={() =>
                   navigate({ to: "/play/$childId", params: { childId } })
