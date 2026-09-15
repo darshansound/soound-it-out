@@ -103,6 +103,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],
+    scripts: [
+      {
+        src: "https://www.googletagmanager.com/gtag/js?id=@secret:GOOGLE_ANALYTICS_MEASUREMENT_ID",
+        async: true,
+      },
+      {
+        type: "text/javascript",
+        children: `window.dataLayer = window.dataLayer || [];\nfunction gtag(){dataLayer.push(arguments);}\ngtag('js', new Date());\ngtag('config', '@secret:GOOGLE_ANALYTICS_MEASUREMENT_ID');`,
+      },
+    ],
   }),
   shellComponent: RootShell,
   component: RootComponent,
