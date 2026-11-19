@@ -1,0 +1,1118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Spin the globe with Bao the panda and explore all 195 countries: flags, hellos, fun facts, a find-it game, a flag quiz and a passport to fill with stamps.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%8D%3C/text%3E%3C/svg%3E">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box;height:100%}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body><title>Panda World Adventure</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* Layout: one full-screen globe floating in space; a top bar, a bottom mode bar, Bao the panda
+   in a corner and a paper "passport card" panel (right side on wide screens, bottom sheet on phones).
+   Deliberately single-theme: a night-sky world with cream paper cards. */
+:root{
+  --space:#0a0f2e;
+  --space-2:#18205a;
+  --ink:#f5f2ff;
+  --muted:#b8bde8;
+  --paper:#fff8ec;
+  --paper-2:#f6ead3;
+  --paper-ink:#272243;
+  --paper-soft:#6b6488;
+  --sun:#ffc93c;
+  --leaf:#3fc47a;
+  --berry:#ff6f91;
+  --sky:#6cc7ff;
+  --shadow:0 10px 30px rgba(3,6,25,.55);
+  --font-display:'Baloo 2','Trebuchet MS','Segoe UI',system-ui,sans-serif;
+  --font-body:'Nunito','Segoe UI',system-ui,-apple-system,sans-serif;
+  --emoji:'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif;
+  color-scheme:dark;
+}
+html,body{height:100%}
+body{background:var(--space);color:var(--ink);font-family:var(--font-body);font-size:16px;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+#app{position:relative;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,var(--space-2),var(--space) 70%)}
+#globe{position:absolute;inset:0;z-index:0;isolation:isolate;cursor:grab;--bub:24px}
+#globe:active{cursor:grabbing}
+
+/* ---------- top bar ---------- */
+.top{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:12px;
+  padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));pointer-events:none}
+.top>*{pointer-events:auto}
+.who{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.18);border-radius:999px;padding:5px 16px 5px 5px;backdrop-filter:blur(6px);min-width:0}
+.who .av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-family:var(--emoji);font-size:24px;background:var(--pc,#6cc7ff);flex:none}
+.who .who-name{font-family:var(--font-display);font-weight:700;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who .stars{font-weight:800;color:var(--sun);white-space:nowrap}
+.brand{flex:1;text-align:center;font-family:var(--font-display);font-weight:800;font-size:22px;letter-spacing:.01em;color:var(--ink);text-shadow:0 2px 12px rgba(0,0,0,.6);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand b{color:var(--sun)}
+.icon-btn{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.18);font-family:var(--emoji);font-size:22px;display:grid;place-items:center;flex:none}
+
+/* ---------- mode bar ---------- */
+.modes{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;z-index:5;display:flex;gap:6px;padding:6px;border-radius:26px;background:rgba(12,16,52,.78);border:2px solid rgba(255,255,255,.14);backdrop-filter:blur(8px);box-shadow:var(--shadow);max-width:calc(100% - 24px)}
+.modes button{display:flex;flex-direction:column;align-items:center;gap:0;min-width:84px;padding:8px 12px 6px;border-radius:20px;border:0;background:transparent;color:var(--muted);font-family:var(--font-display);font-weight:700;font-size:15px;line-height:1.1}
+.modes button .mi{font-family:var(--emoji);font-size:28px;line-height:1.2}
+.modes button[aria-pressed="true"]{background:var(--sun);color:var(--paper-ink)}
+.modes button:hover:not([aria-pressed="true"]){background:rgba(255,255,255,.08);color:var(--ink)}
+
+/* ---------- Bao the panda ---------- */
+.guide{position:absolute;left:max(16px,env(safe-area-inset-left,0px));bottom:110px;z-index:4;display:flex;align-items:flex-end;gap:8px;max-width:min(440px,calc(100% - 32px));pointer-events:none}
+.panda{width:96px;height:96px;flex:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45));transform-origin:50% 100%}
+.panda.talk{animation:hop .5s ease-in-out 2}
+@keyframes hop{50%{transform:translateY(-8px) rotate(-3deg)}}
+.speech{position:relative;background:var(--paper);color:var(--paper-ink);border-radius:20px 20px 20px 6px;padding:12px 16px;font-weight:800;font-size:18px;line-height:1.3;box-shadow:var(--shadow);margin-bottom:46px;pointer-events:auto;min-width:0}
+.speech:empty{display:none}
+
+/* ---------- side panel / sheet ---------- */
+.panel{position:absolute;z-index:6;top:80px;right:max(16px,env(safe-area-inset-right,0px));width:min(380px,calc(100% - 32px));max-height:calc(100% - 200px);overflow:auto;
+  background:var(--paper);color:var(--paper-ink);border-radius:26px;box-shadow:var(--shadow);padding:22px;animation:slide .35s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes slide{from{transform:translateY(16px) scale(.97);opacity:.4}}
+.panel h2{font-family:var(--font-display);font-weight:800;font-size:34px;line-height:1.05;margin:4px 0 2px;text-wrap:balance}
+.close{position:absolute;top:12px;right:12px;width:42px;height:42px;border-radius:50%;border:0;background:var(--paper-2);color:var(--paper-ink);font-size:20px;font-weight:800}
+.flag-big{display:block;width:150px;aspect-ratio:4/3;max-width:100%;border-radius:12px;box-shadow:0 4px 14px rgba(39,34,67,.25);object-fit:cover;background:#fff}
+.flag-mid{display:block;width:120px;aspect-ratio:4/3;border-radius:10px;box-shadow:0 3px 10px rgba(39,34,67,.25);object-fit:cover;margin:6px 0;background:#fff}
+.chip{display:inline-block;padding:3px 12px;border-radius:999px;background:var(--chip,#ccc);color:var(--paper-ink);font-weight:800;font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+.hello{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0 6px}
+.lbl{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--paper-soft)}
+.say-btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:16px;background:var(--sky);color:#07203a;font-family:var(--font-display);font-weight:800;font-size:22px;padding:6px 16px 4px}
+.say-btn .e{font-family:var(--emoji);font-size:18px}
+.emojis{display:flex;gap:10px;margin:12px 0 4px;font-family:var(--emoji);font-size:44px;line-height:1}
+.emojis span{display:grid;place-items:center;width:70px;height:70px;border-radius:20px;background:var(--paper-2)}
+.fact{font-size:19px;line-height:1.45;font-weight:700;margin:12px 0 0;max-width:34ch}
+.newstamp{margin-top:16px;display:flex;align-items:center;gap:10px;padding:10px 14px;border:3px dashed var(--leaf);border-radius:16px;color:#1d7a47;font-weight:800;transform:rotate(-2deg);animation:thunk .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes thunk{from{transform:scale(1.8) rotate(-12deg);opacity:0}}
+.newstamp .e{font-family:var(--emoji);font-size:26px}
+.ask{font-size:20px;font-weight:800;margin:6px 0 0;color:var(--paper-soft)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{border:0;border-radius:18px;padding:12px 20px 10px;font-family:var(--font-display);font-weight:800;font-size:20px;background:var(--paper-2);color:var(--paper-ink)}
+.btn.go{background:var(--leaf);color:#06321b}
+.btn.sun{background:var(--sun)}
+.levels{display:flex;gap:6px;background:var(--paper-2);border-radius:16px;padding:4px;width:max-content;max-width:100%}
+.levels button{border:0;background:transparent;border-radius:12px;padding:6px 12px;font-weight:800;font-size:14px;color:var(--paper-soft)}
+.levels button[aria-pressed="true"]{background:var(--paper);color:var(--paper-ink);box-shadow:0 2px 6px rgba(39,34,67,.15)}
+.dots{display:flex;gap:6px;margin:14px 0 4px}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--paper-2)}
+.dots i.on{background:var(--sun)}
+.dots i.ok{background:var(--leaf)}
+.clue{font-family:var(--emoji);font-size:64px;line-height:1.1;margin-top:8px}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.opt{border:4px solid transparent;border-radius:18px;background:var(--paper-2);padding:8px;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:800;font-size:14px;line-height:1.15;color:var(--paper-ink);min-width:0}
+.opt img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;box-shadow:0 2px 6px rgba(39,34,67,.2);background:#fff}
+.opt.right{border-color:var(--leaf);background:#dff6e8}
+.opt.wrong{opacity:.35;animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.big-cheer{font-family:var(--emoji);font-size:64px;text-align:center}
+.find-head{display:flex;align-items:center;gap:16px;margin-top:14px}
+.find-head .flag-mid{flex:none;margin:0}
+
+/* ---------- small-country flag bubbles on the globe ---------- */
+.bubble{background:none;border:0;padding:8px;margin:0;display:block;transition:opacity .3s}
+.bubble .b-in{display:block;width:var(--bub);height:var(--bub);border-radius:50%;border:3px solid #fff;overflow:hidden;background:#fff;box-shadow:0 0 0 3px rgba(255,201,60,.75),0 4px 10px rgba(0,0,0,.5);animation:bob 2.6s ease-in-out infinite}
+.bubble .b-in img{width:100%;height:100%;object-fit:cover;display:block}
+.bubble.got .b-in{box-shadow:0 0 0 3px rgba(63,196,122,.9),0 4px 10px rgba(0,0,0,.5)}
+.bubble.hint .b-in{animation:pulse .6s ease-in-out infinite alternate}
+@keyframes bob{50%{transform:translateY(-4px)}}
+@keyframes pulse{to{transform:scale(1.5);box-shadow:0 0 0 6px var(--sun),0 0 24px var(--sun)}}
+.float-tooltip-kap{background:var(--paper)!important;color:var(--paper-ink)!important;border-radius:12px!important;padding:6px 12px!important;font-family:var(--font-display)!important;font-weight:800;font-size:18px!important;box-shadow:var(--shadow)}
+
+/* ---------- full-screen overlays ---------- */
+.overlay{position:absolute;inset:0;z-index:20;overflow:auto;background:rgba(7,10,34,.86);backdrop-filter:blur(6px);
+  padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.ov-inner{max-width:880px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
+.ov-inner h1{font-family:var(--font-display);font-weight:800;font-size:clamp(30px,6vw,48px);line-height:1.05;margin:0;text-wrap:balance}
+.ov-inner .panda{width:130px;height:130px}
+.pcards{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;width:100%}
+.pcard{position:relative;width:190px;max-width:100%;border:0;border-radius:28px;background:var(--paper);color:var(--paper-ink);padding:22px 14px 16px;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:var(--shadow);transition:transform .15s}
+.pcard:hover{transform:translateY(-4px) rotate(-1deg)}
+.pcard .av{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font-family:var(--emoji);font-size:56px;background:var(--pc,#6cc7ff)}
+.pcard .nm{font-family:var(--font-display);font-weight:800;font-size:24px;line-height:1.1;overflow-wrap:anywhere}
+.pcard .meta{font-weight:800;font-size:14px;color:var(--paper-soft)}
+.pcard.add{background:transparent;border:3px dashed rgba(255,255,255,.35);color:var(--ink);box-shadow:none;justify-content:center;min-height:200px}
+.pcard.add .av{background:rgba(255,255,255,.1)}
+.edit-pen{position:absolute;top:8px;right:8px;width:38px;height:38px;border-radius:50%;border:0;background:var(--paper-2);font-family:var(--emoji);font-size:16px}
+.note{color:var(--muted);font-weight:700;margin:0}
+.form{background:var(--paper);color:var(--paper-ink);border-radius:28px;padding:24px;width:min(520px,100%);text-align:left;display:flex;flex-direction:column;gap:14px;box-shadow:var(--shadow)}
+.form h2{font-family:var(--font-display);font-weight:800;font-size:28px;margin:0}
+.form input[type=text]{font:inherit;font-weight:800;font-size:22px;padding:10px 14px;border-radius:14px;border:3px solid var(--paper-2);background:#fff;color:var(--paper-ink);width:100%;box-sizing:border-box}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.pick button{width:54px;height:54px;border-radius:16px;border:3px solid transparent;background:var(--paper-2);font-family:var(--emoji);font-size:28px}
+.pick button[aria-pressed="true"]{border-color:var(--paper-ink)}
+.pick.colors button{border-radius:50%}
+.danger{background:transparent;border:2px solid var(--berry);color:#b8264d}
+.danger.armed{background:var(--berry);color:#fff}
+
+/* passport */
+.book{width:100%;max-width:900px;background:var(--paper);color:var(--paper-ink);border-radius:28px;box-shadow:var(--shadow);overflow:hidden;text-align:left}
+.cover{position:relative;display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:22px 24px;background:#203a7a;color:#f7e7b4}
+.cover .av{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;font-family:var(--emoji);font-size:42px;background:var(--pc,#6cc7ff);border:4px solid #f7e7b4}
+.cover .pp{font-size:13px;font-weight:800;letter-spacing:.3em;text-transform:uppercase;opacity:.85}
+.cover .pn{font-family:var(--font-display);font-weight:800;font-size:34px;line-height:1;color:#fff;overflow-wrap:anywhere}
+.cover .tot{margin-left:auto;text-align:right;font-weight:800}
+.cover .tot b{display:block;font-family:var(--font-display);font-size:32px;color:var(--sun);line-height:1}
+.cover .close{background:rgba(255,255,255,.15);color:#fff;position:static}
+.bar{height:12px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden;width:100%}
+.bar i{display:block;height:100%;background:var(--sun);border-radius:99px}
+.cont{padding:18px 24px 8px;border-top:2px dashed var(--paper-2)}
+.cont h3{display:flex;align-items:baseline;gap:10px;font-family:var(--font-display);font-weight:800;font-size:24px;margin:0 0 10px}
+.cont h3 small{font-family:var(--font-body);font-size:14px;color:var(--paper-soft);font-weight:800}
+.stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px;padding-bottom:12px}
+.stamp{border:3px dashed var(--sc);border-radius:14px;padding:6px 4px;background:#fff;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:800;line-height:1.1;color:var(--paper-ink);min-width:0;overflow-wrap:anywhere}
+.stamp img{width:56px;aspect-ratio:4/3;object-fit:cover;border-radius:4px}
+.stamp.empty{border-color:var(--paper-2);background:transparent;color:var(--paper-soft);cursor:default}
+.stamp.empty .q{width:56px;aspect-ratio:4/3;border-radius:4px;background:var(--paper-2);display:grid;place-items:center;font-family:var(--font-display);font-size:22px}
+
+#confetti{position:absolute;inset:0;z-index:30;pointer-events:none}
+#loading{position:absolute;inset:0;z-index:40;display:grid;place-items:center;background:var(--space);text-align:center}
+#loading .panda{width:120px;height:120px;margin:0 auto;animation:hop 1s ease-in-out infinite}
+#loading p{font-family:var(--font-display);font-weight:700;font-size:22px;color:var(--muted)}
+
+@media (max-width:720px){
+  .brand{display:none}
+  .top{justify-content:space-between}
+  .modes{bottom:10px;gap:2px;padding:4px}
+  .modes button{min-width:0;flex:1;padding:6px 8px 4px;font-size:13px}
+  .modes button .mi{font-size:24px}
+  .guide{top:72px;bottom:auto;align-items:flex-start}
+  .guide .panda{width:60px;height:60px}
+  .speech{margin:6px 0 0;font-size:16px;padding:10px 14px;border-radius:6px 20px 20px 20px}
+  .panel{top:auto;bottom:92px;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));width:auto;max-height:58%;padding:18px;border-radius:24px}
+  .panel h2{font-size:28px}
+  .panel-open .guide{display:none}
+  .flag-big{width:110px}
+  .find-head{margin-top:10px;gap:12px}
+  .find-head .flag-mid{width:84px}
+  .panel .row{margin-top:12px}
+  .panel .btn{padding:10px 16px 8px;font-size:18px}
+  .opts{gap:8px;margin-top:12px}
+  .clue{font-size:48px}
+  .emojis{font-size:34px}
+  .emojis span{width:56px;height:56px}
+  .fact{font-size:17px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+
+<div id="app">
+  <header class="top">
+    <button id="who" class="who" type="button" aria-label="Change explorer" hidden>
+      <span class="av"></span><span class="who-name"></span><span class="stars"></span>
+    </button>
+    <div class="brand">Panda <b>World</b> Adventure</div>
+    <button id="soundBtn" class="icon-btn" type="button" aria-label="Turn sound off">🔊</button>
+  </header>
+
+  <div id="globe" aria-label="Spinning globe. Drag to turn it, tap a country."></div>
+
+  <div class="guide" aria-live="polite">
+    <div class="panda" id="bao"></div>
+    <div class="speech" id="speech"></div>
+  </div>
+
+  <aside id="panel" class="panel" hidden></aside>
+
+  <nav class="modes" id="modes" aria-label="Game modes">
+    <button type="button" data-mode="explore" aria-pressed="true"><span class="mi">🔍</span>Explore</button>
+    <button type="button" data-mode="find" aria-pressed="false"><span class="mi">🎯</span>Find it!</button>
+    <button type="button" data-mode="quiz" aria-pressed="false"><span class="mi">🚩</span>Quiz</button>
+    <button type="button" data-mode="passport" aria-pressed="false"><span class="mi">📘</span>Passport</button>
+  </nav>
+
+  <canvas id="confetti"></canvas>
+  <div id="passport" class="overlay" hidden></div>
+  <div id="players" class="overlay" hidden></div>
+  <div id="loading"><div><div class="panda" id="baoLoad"></div><p id="loadMsg">Bao is spinning the globe…</p></div></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/globe.gl@2.46.2/dist/globe.gl.min.js"></script>
+<script>
+"use strict";
+/* ================= Country data =================
+   iso | name | continent | how to say hello | emoji (animal, food/thing, place) | fun fact */
+const RAW = `
+DZ|Algeria|Af|Marhaba|🐪🏜️🌴|Algeria is the biggest country in Africa, and much of it is the Sahara Desert.
+AO|Angola|Af|Olá|🦒🌊🐘|Angola has a giant waterfall called Kalandula, and people there speak Portuguese.
+BJ|Benin|Af|Bonjour|🐘🥜🏘️|Benin has a whole village built on stilts in a lake. It is called Ganvié.
+BW|Botswana|Af|Dumela|🐘🦁💎|Botswana has more elephants than any other country in the world!
+BF|Burkina Faso|Af|Bonjour|🐘🎭🌾|Burkina Faso means "land of honest people".
+BI|Burundi|Af|Amahoro|🥁☕🦛|Burundi is famous for its drummers, who play huge drums and dance at the same time.
+CV|Cabo Verde|Af|Olá|🏝️🐢🎶|Cabo Verde is a group of islands in the ocean where sea turtles lay their eggs.
+CM|Cameroon|Af|Bonjour|🦍⚽🌋|Cameroon has gorillas in its forests and a big volcano called Mount Cameroon.
+CF|Central African Republic|Af|Balao|🦍🐘🌳|This country is right in the middle of Africa, with big forests full of elephants.
+TD|Chad|Af|Salam|🐪🏜️🦒|Chad is named after Lake Chad, a big lake at the edge of the desert.
+KM|Comoros|Af|Bonjour|🏝️🌸🐢|Comoros grows sweet-smelling ylang-ylang flowers that are used to make perfume.
+CG|Congo|Af|Mbote|🦍🌳🛶|The mighty Congo River flows right past Congo's capital city, Brazzaville.
+CD|DR Congo|Af|Mbote|🦍🌳🌊|DR Congo has the Congo River, the deepest river in the world.
+CI|Côte d'Ivoire|Af|Bonjour|🍫🐘⚽|Côte d'Ivoire grows more cocoa beans for chocolate than any other country!
+DJ|Djibouti|Af|Bonjour|🐪🧂🦈|Djibouti has a super salty lake, and gentle whale sharks swim in its sea.
+EG|Egypt|Af|Ahlan|🐪🔺🏺|Egypt has the great pyramids, built more than 4,000 years ago!
+GQ|Equatorial Guinea|Af|Hola|🐢🌴🌋|It is the only country in Africa where people speak Spanish.
+ER|Eritrea|Af|Selam|🐪🐠☕|Eritrea sits beside the Red Sea, which is full of colorful coral reefs.
+SZ|Eswatini|Af|Sawubona|🦏🥁👑|Eswatini is a small country that still has a king.
+ET|Ethiopia|Af|Selam|☕🦁🏔️|People say coffee was first found in Ethiopia, by goats who ate the berries!
+GA|Gabon|Af|Bonjour|🐘🦍🏖️|In Gabon, forest elephants sometimes walk along the beach!
+GM|Gambia|Af|Hello|🐊🐦🌊|The Gambia is the smallest country on Africa's mainland, along the Gambia River.
+GH|Ghana|Af|Akwaaba|🍫🥁🦋|Ghana grows lots of cocoa beans, which are used to make chocolate.
+GN|Guinea|Af|Bonjour|🐒🏔️💧|Big rivers, like the Niger River, start in the green hills of Guinea.
+GW|Guinea-Bissau|Af|Olá|🦛🏝️🥜|Guinea-Bissau has islands where hippos swim in the salty sea!
+KE|Kenya|Af|Jambo|🦁🦓🏃|Kenya has huge herds of zebras and lions, and some of the fastest runners!
+LS|Lesotho|Af|Lumela|🏔️🐴❄️|Lesotho is so high up in the mountains that it sometimes snows!
+LR|Liberia|Af|Hello|🦛🌧️🌳|Liberia has pygmy hippos, little hippos that live in the forest.
+LY|Libya|Af|Marhaba|🐪🏜️🌴|Most of Libya is covered by the sandy Sahara Desert.
+MG|Madagascar|Af|Salama|🐒🦎🌳|Madagascar is a big island where lemurs live, and they live almost nowhere else!
+MW|Malawi|Af|Moni|🐟🏞️☀️|Lake Malawi has more kinds of fish than any other lake in the world.
+ML|Mali|Af|I ni ce|🕌🐪🎶|Mali has a giant mosque made of mud, in the town of Djenné.
+MR|Mauritania|Af|Salam|🐪🏜️🚂|Mauritania has one of the longest trains in the world, crossing the desert.
+MU|Mauritius|Af|Bonzour|🦤🏝️🐢|The dodo bird used to live only on the island of Mauritius.
+MA|Morocco|Af|Salam|🐪🍵🏔️|Morocco has busy markets, mint tea and the snowy Atlas Mountains.
+MZ|Mozambique|Af|Olá|🐢🐋🏝️|Mozambique has long beaches where turtles and whale sharks swim.
+NA|Namibia|Af|Hello|🏜️🦓🦒|Namibia has some of the tallest sand dunes in the world.
+NE|Niger|Af|Bonjour|🐪🦒🏜️|The last wild West African giraffes live in Niger.
+NG|Nigeria|Af|Hello|🥁🦁🌽|Nigeria has more people than any other country in Africa.
+RW|Rwanda|Af|Muraho|🦍🌋🌳|Rwanda is called the land of a thousand hills, and mountain gorillas live there.
+ST|São Tomé and Príncipe|Af|Olá|🍫🏝️🐢|These two little islands sit right on the middle line of the Earth, the equator.
+SN|Senegal|Af|Nanga def|🦁🥁🌊|Senegal has a lake that is bright pink! It is called Lake Retba.
+SC|Seychelles|Af|Bonzour|🐢🏝️🥥|Giant tortoises that can live over 100 years live on the Seychelles.
+SL|Sierra Leone|Af|Hello|🐒🏖️💎|Sierra Leone means "Lion Mountains".
+SO|Somalia|Af|Nabad|🐪🌊🐐|Somalia has more camels than any other country!
+ZA|South Africa|Af|Sawubona|🦁🐧🍇|South Africa has penguins that live on sunny beaches!
+SS|South Sudan|Af|Hello|🐄🦒🌾|South Sudan is the newest country in the world. It was born in 2011.
+SD|Sudan|Af|Marhaba|🐪🔺🌊|Sudan has even more pyramids than Egypt!
+TZ|Tanzania|Af|Jambo|🏔️🦁🦓|Tanzania has Mount Kilimanjaro, the tallest mountain in Africa.
+TG|Togo|Af|Bonjour|🥁🌴🐘|Togo is a long, thin country that stretches up from the sea.
+TN|Tunisia|Af|Aslema|🐪🫒🏛️|Tunisia grows lots of olives and has very old Roman buildings.
+UG|Uganda|Af|Hello|🦍🐒🌊|The long Nile River starts its journey from Lake Victoria in Uganda.
+ZM|Zambia|Af|Hello|💧🐘🦛|Zambia shares Victoria Falls, a giant waterfall, with Zimbabwe.
+ZW|Zimbabwe|Af|Mhoro|💧🦏🐘|Victoria Falls is called "the smoke that thunders" because of its huge spray.
+AF|Afghanistan|As|Salam|🐐🏔️🍇|Afghanistan has tall mountains and grows sweet pomegranates.
+AM|Armenia|As|Barev|🏔️🍑⛪|Armenia grows lots of apricots, and you can see big Mount Ararat from there.
+AZ|Azerbaijan|As|Salam|🔥🌊🏔️|Azerbaijan has a hill that has been on fire for many, many years.
+BH|Bahrain|As|Marhaba|🏝️🦪🐪|Bahrain is a group of islands famous for its pearls.
+BD|Bangladesh|As|Nomoshkar|🐅🛶🌧️|Bengal tigers live in Bangladesh's big mangrove forest, the Sundarbans.
+BT|Bhutan|As|Kuzuzangpo|🐉🏔️🏯|Bhutan is called the Land of the Thunder Dragon.
+BN|Brunei|As|Salam|🕌🐒🌳|Brunei has a whole village built on stilts over the water.
+KH|Cambodia|As|Suostei|🛕🐘🍚|Cambodia has Angkor Wat, the biggest temple in the world.
+CN|China|As|Nǐ hǎo|🐼🥟🏯|Giant pandas like me come from China! And the Great Wall is very, very long.
+GE|Georgia|As|Gamarjoba|🏔️🍇⛪|Georgia has very tall, snowy mountains called the Caucasus.
+IN|India|As|Namaste|🐅🥭🏏|India has Bengal tigers, sweet mangoes and the beautiful Taj Mahal.
+ID|Indonesia|As|Halo|🦎🌋🏝️|Indonesia has over 17,000 islands, and Komodo dragons, the biggest lizards!
+IR|Iran|As|Salam|🐈🌹🏔️|Fluffy Persian cats first came from Iran.
+IQ|Iraq|As|Marhaba|🌴📜🏛️|Long ago, people in Iraq were some of the very first people to write.
+IL|Israel|As|Shalom|🌊🍊🐪|The Dead Sea is so salty that you float on top like a cork!
+JP|Japan|As|Konnichiwa|🗻🍣🌸|Japan has Mount Fuji, cherry blossoms and super-fast bullet trains.
+JO|Jordan|As|Marhaba|🐪🏜️🏛️|Jordan has Petra, an old city carved into pink rock.
+KZ|Kazakhstan|As|Sälem|🍎🐎🚀|Apples first grew wild in Kazakhstan, and rockets fly to space from there!
+KW|Kuwait|As|Marhaba|🐪☀️🌊|Kuwait is a small desert country and one of the hottest places on Earth.
+KG|Kyrgyzstan|As|Salam|🐎🏔️⛺|In Kyrgyzstan, some families live in round tents called yurts in summer.
+LA|Laos|As|Sabaidee|🐘🛕🌊|Laos was once called the Land of a Million Elephants.
+LB|Lebanon|As|Marhaba|🌲🫓🏛️|Lebanon's flag has a cedar tree on it.
+MY|Malaysia|As|Apa khabar|🦧🏙️🌳|Orangutans, the orange apes, live in Malaysia's rainforests.
+MV|Maldives|As|Assalaamu alaikum|🏝️🐠🐢|The Maldives is made of more than a thousand tiny islands.
+MN|Mongolia|As|Sain baina uu|🐎🐫⛺|Mongolia has more horses than people!
+MM|Myanmar|As|Mingalaba|🛕🐘🎈|Myanmar has thousands of old temples in a place called Bagan.
+NP|Nepal|As|Namaste|🏔️🐐🙏|Mount Everest, the tallest mountain in the world, is in Nepal.
+KP|North Korea|As|Annyeong|🏔️🐅🍚|North Korea has a mountain called Paektu with a lake in its top.
+OM|Oman|As|Marhaba|🐢🐪🏰|Sea turtles come to Oman's beaches to lay their eggs.
+PK|Pakistan|As|Assalam o alaikum|🏔️🏏🐐|Pakistan has K2, the second tallest mountain in the world.
+PS|Palestine|As|Marhaba|🫒🍊🏛️|Olive trees have grown in Palestine for thousands of years.
+PH|Philippines|As|Kumusta|🏝️🥭🐒|The Philippines has over 7,000 islands and tiny big-eyed animals called tarsiers.
+QA|Qatar|As|Marhaba|🐪⚽🏙️|Qatar is a small desert country that hosted the football World Cup in 2022.
+SA|Saudi Arabia|As|Marhaba|🐪🏜️🌴|Saudi Arabia has a giant sea of sand called the Empty Quarter.
+SG|Singapore|As|Hello|🦁🏙️🌳|Singapore is a country and a city at the same time, with giant "supertrees".
+KR|South Korea|As|Annyeonghaseyo|🥬🍚🏯|People in South Korea love kimchi, a spicy pickled cabbage.
+LK|Sri Lanka|As|Ayubowan|🐘🍵🏏|Sri Lanka is an island famous for its tea and its elephants.
+SY|Syria|As|Marhaba|🏛️🫒🧼|Damascus in Syria is one of the oldest cities in the world.
+TJ|Tajikistan|As|Salom|🏔️🐐❄️|Most of Tajikistan is covered by tall mountains called the Pamirs.
+TH|Thailand|As|Sawasdee|🐘🛕🥭|The elephant is Thailand's special national animal.
+TL|Timor-Leste|As|Bondia|🐊🏝️☕|An old story says the island of Timor is really a sleeping crocodile!
+TR|Türkiye|As|Merhaba|🎈🏛️🫖|In Türkiye, people float in hot-air balloons over rocks shaped like fairy chimneys.
+TM|Turkmenistan|As|Salam|🐎🔥🏜️|Turkmenistan has a giant crater in the desert that has been burning for over 50 years.
+AE|United Arab Emirates|As|Marhaba|🏙️🐪🏜️|The UAE has the Burj Khalifa, the tallest building in the world.
+UZ|Uzbekistan|As|Salom|🕌🍉🐪|Uzbekistan has beautiful blue-tiled cities on the old Silk Road.
+VN|Vietnam|As|Xin chào|🍜🛶🏞️|Vietnam has Ha Long Bay, with thousands of rocky islands in the sea.
+YE|Yemen|As|Marhaba|🌳☕🏙️|Yemen has an island with umbrella-shaped dragon blood trees.
+AL|Albania|Eu|Përshëndetje|🦅🏔️🏖️|Albania's flag has a black eagle with two heads.
+AD|Andorra|Eu|Hola|⛷️🏔️❄️|Andorra is a tiny country high in the mountains between France and Spain.
+AT|Austria|Eu|Servus|🎻🏔️🥨|Mozart, a very famous music composer, was born in Austria.
+BY|Belarus|Eu|Pryvitanne|🦬🌲🥔|Belarus has a very old forest where big bison roam.
+BE|Belgium|Eu|Hallo|🍫🧇🍟|Belgium is famous for chocolate, waffles and fries.
+BA|Bosnia and Herzegovina|Eu|Zdravo|🌉🏔️☕|In Mostar there is an old stone bridge, and brave people dive off it into the river!
+BG|Bulgaria|Eu|Zdravei|🌹🏔️🥛|Bulgaria grows whole valleys of roses to make rose oil.
+HR|Croatia|Eu|Bok|🐕🏝️🌊|Dalmatian dogs, with their black spots, come from Croatia.
+CY|Cyprus|Eu|Yia sou|🏝️🐢☀️|Cyprus is a sunny island where sea turtles nest on the beaches.
+CZ|Czechia|Eu|Ahoj|🏰🎭🥨|Czechia has lots of castles and a famous puppet tradition.
+DK|Denmark|Eu|Hej|🧱👑🧜|LEGO bricks were invented in Denmark!
+EE|Estonia|Eu|Tere|🌲💻🏝️|Estonia has more than 2,000 islands.
+FI|Finland|Eu|Hei|🦌❄️🎅|In Finland you can see reindeer and the colorful northern lights.
+FR|France|Eu|Bonjour|🥐🗼🧀|France has the Eiffel Tower and yummy croissants.
+DE|Germany|Eu|Hallo|🥨🏰🚗|Germany has fairy-tale castles and lots of yummy pretzels.
+GR|Greece|Eu|Yia sou|🏛️🫒🏝️|The very first Olympic Games happened in Greece, long, long ago.
+HU|Hungary|Eu|Szia|🎲🌶️🏰|The Rubik's Cube puzzle was invented in Hungary!
+IS|Iceland|Eu|Halló|🌋🐳❄️|Iceland has volcanoes, glaciers and hot springs that shoot water into the sky.
+IE|Ireland|Eu|Dia duit|☘️🐑🌈|Ireland is so green that it is called the Emerald Isle.
+IT|Italy|Eu|Ciao|🍕🍝🏛️|Pizza and pasta come from Italy, and so does the Leaning Tower of Pisa.
+LV|Latvia|Eu|Sveiki|🌲🏖️🎄|People say one of the first decorated Christmas trees was in Riga, Latvia.
+LI|Liechtenstein|Eu|Hallo|🏔️🏰🦷|Liechtenstein is tiny, and it makes lots of false teeth for the world!
+LT|Lithuania|Eu|Labas|🏀🌲🏖️|Lithuania loves basketball, and has huge sand dunes by the sea.
+LU|Luxembourg|Eu|Moien|🏰🌲🚲|Luxembourg is one of the smallest countries in Europe.
+MT|Malta|Eu|Bonġu|🏝️🏰☀️|Malta is a tiny island country in the middle of the Mediterranean Sea.
+MD|Moldova|Eu|Bună|🍇🌻🏞️|Moldova has underground tunnels so long that they have street names!
+MC|Monaco|Eu|Bonjour|🏎️⛵🏰|Monaco is the second smallest country in the world, and has a famous car race.
+ME|Montenegro|Eu|Zdravo|🏔️🌊⛪|Montenegro means "Black Mountain".
+NL|Netherlands|Eu|Hallo|🌷🚲🧀|The Netherlands has tulips, windmills and more bikes than people!
+MK|North Macedonia|Eu|Zdravo|🏞️🐟⛪|Lake Ohrid in North Macedonia is one of the oldest lakes in the world.
+NO|Norway|Eu|Hei|🐋⛰️❄️|Norway has deep sea valleys called fjords, and in summer the sun shines at midnight.
+PL|Poland|Eu|Cześć|🥟🏰🦬|Poland makes yummy dumplings called pierogi.
+PT|Portugal|Eu|Olá|🐟⛵🏄|Portugal has some of the biggest surfing waves in the world.
+RO|Romania|Eu|Bună|🏰🐻🏔️|Lots of brown bears live in Romania's mountains.
+RU|Russia|Eu|Privet|🐻🪆❄️|Russia is the biggest country in the whole world!
+SM|San Marino|Eu|Ciao|🏰⛰️🗝️|San Marino is one of the oldest countries in the world, and it sits inside Italy.
+RS|Serbia|Eu|Zdravo|🍓🎾🏰|Serbia grows more raspberries than almost any other country.
+SK|Slovakia|Eu|Ahoj|🏰🏔️🐻|Slovakia has many castles and the high Tatra Mountains.
+SI|Slovenia|Eu|Živjo|🐝🏞️🐉|Slovenia loves bees, and its capital city has a dragon as its symbol.
+ES|Spain|Eu|Hola|💃🥘⚽|In Spain, people dance flamenco and eat a rice dish called paella.
+SE|Sweden|Eu|Hej|🦌❄️🏠|Sweden has lots of moose, and even a hotel made of ice!
+CH|Switzerland|Eu|Grüezi|🧀🍫🏔️|Switzerland has the snowy Alps, cheese with holes, and chocolate.
+UA|Ukraine|Eu|Pryvit|🌻🌾🏰|Ukraine has huge, bright yellow fields of sunflowers.
+GB|United Kingdom|Eu|Hello|👑☕🏰|The United Kingdom has a king, red double-decker buses and Big Ben.
+VA|Vatican City|Eu|Ciao|⛪🎨🗝️|Vatican City is the smallest country in the whole world!
+AG|Antigua and Barbuda|NA|Hello|🏖️⛵🐢|Antigua says it has 365 beaches, one for every day of the year!
+BS|Bahamas|NA|Hello|🐷🏝️🐠|In the Bahamas there is a beach where pigs swim in the sea!
+BB|Barbados|NA|Hello|🏏🌴🐒|Barbados is a sunny island where little green monkeys live.
+BZ|Belize|NA|Hello|🐆🐠🛕|Belize has a giant round underwater hole called the Great Blue Hole.
+CA|Canada|NA|Hello|🍁🦫🐻|Canada is the second biggest country, famous for maple syrup and beavers.
+CR|Costa Rica|NA|Hola|🦥🐸🌋|Sleepy sloths hang in the trees of Costa Rica's rainforests.
+CU|Cuba|NA|Hola|🚗🎶🏝️|Cuba is famous for its colorful old cars and its music.
+DM|Dominica|NA|Hello|🦜🌋💧|Dominica has a lake that bubbles and boils, called the Boiling Lake.
+DO|Dominican Republic|NA|Hola|⚾🏖️🐋|Humpback whales visit the Dominican Republic every winter.
+SV|El Salvador|NA|Hola|🌋🏄🫓|El Salvador has lots of volcanoes and yummy stuffed pancakes called pupusas.
+GD|Grenada|NA|Hello|🌰🏝️🍫|Grenada is called the Spice Island because it grows nutmeg.
+GT|Guatemala|NA|Hola|🛕🦜🌋|Guatemala has old Maya pyramids hidden in the jungle.
+HT|Haiti|NA|Bonjou|🏰🏝️🥭|Haiti has a huge fort on top of a mountain called the Citadelle.
+HN|Honduras|NA|Hola|🐠🛕🦜|Honduras has colorful coral reefs and old Maya ruins.
+JM|Jamaica|NA|Hello|🏃🎶🏖️|Jamaica is home to Usain Bolt, one of the fastest runners ever.
+MX|Mexico|NA|Hola|🌮🌵🛕|Mexico has tacos, tall cactuses and old pyramids like Chichén Itzá.
+NI|Nicaragua|NA|Hola|🌋🦈🏞️|Nicaragua has a big lake with sharks living in it!
+PA|Panama|NA|Hola|🚢🦥🦜|Big ships go from one ocean to another through the Panama Canal.
+KN|Saint Kitts and Nevis|NA|Hello|🐒🏝️🚂|Saint Kitts and Nevis may have more green monkeys than people!
+LC|Saint Lucia|NA|Hello|⛰️🌋🏝️|Saint Lucia has two pointy mountains by the sea called the Pitons.
+VC|Saint Vincent and the Grenadines|NA|Hello|🏝️⛵🌋|This country has 32 islands and a volcano called La Soufrière.
+TT|Trinidad and Tobago|NA|Hello|🥁🐦🎭|The steel drum was invented in Trinidad and Tobago!
+US|United States|NA|Hello|🗽🦅🍔|The United States has the Statue of Liberty and the giant Grand Canyon.
+AR|Argentina|SA|Hola|⚽🐧🥩|Argentina has penguins in the south and giant waterfalls called Iguazú.
+BO|Bolivia|SA|Hola|🦙🧂🏔️|Bolivia has a giant salt flat that looks like a mirror when it rains.
+BR|Brazil|SA|Olá|🦜⚽🌳|Brazil has the Amazon rainforest, full of parrots and monkeys.
+CL|Chile|SA|Hola|🗿🏔️🐧|Chile is very long and thin, and Easter Island with its giant stone heads belongs to it.
+CO|Colombia|SA|Hola|☕🦋🌺|Colombia has a river with five colors, called Caño Cristales.
+EC|Ecuador|SA|Hola|🐢🌋🦎|Giant tortoises live on Ecuador's Galápagos Islands.
+GY|Guyana|SA|Hello|💧🐆🌳|Guyana has Kaieteur Falls, a giant waterfall in the jungle.
+PY|Paraguay|SA|Hola|🧉💧🦜|People in Paraguay love to drink a cold herbal tea called tereré.
+PE|Peru|SA|Hola|🦙⛰️🥔|Peru has Machu Picchu, an old city high in the mountains, and lots of llamas.
+SR|Suriname|SA|Hallo|🌳🐒🐢|Suriname is almost all rainforest!
+UY|Uruguay|SA|Hola|⚽🐄🏖️|Uruguay won the very first football World Cup in 1930.
+VE|Venezuela|SA|Hola|💧🦜🏔️|Venezuela has Angel Falls, the tallest waterfall in the world.
+AU|Australia|Oc|G'day|🦘🐨🏄|Kangaroos and koalas live in Australia.
+FJ|Fiji|Oc|Bula|🏝️🐠🌺|Fiji has more than 300 islands with colorful coral reefs.
+KI|Kiribati|Oc|Mauri|🏝️🌅🐟|Kiribati is one of the first places in the world to see each new day.
+MH|Marshall Islands|Oc|Iakwe|🏝️🦈🐢|The Marshall Islands made a giant safe home in the ocean for sharks.
+FM|Micronesia|Oc|Hello|🏝️🏛️🐠|Micronesia has an old stone city built on the water, called Nan Madol.
+NR|Nauru|Oc|Hello|🏝️🐦🌊|Nauru is the third smallest country in the world, a tiny round island.
+NZ|New Zealand|Oc|Kia ora|🥝🐑🌋|New Zealand has kiwi birds that can't fly, and lots and lots of sheep.
+PW|Palau|Oc|Alii|🐠🏝️🐢|Palau has a lake full of jellyfish that don't sting!
+PG|Papua New Guinea|Oc|Gude|🦜🏔️🏝️|Papua New Guinea has over 800 languages and colorful birds of paradise.
+WS|Samoa|Oc|Talofa|🏝️🌊🏉|Samoa has blowholes that shoot sea water high into the air.
+SB|Solomon Islands|Oc|Halo|🏝️🐊🐠|The Solomon Islands are made of almost 1,000 islands.
+TO|Tonga|Oc|Mālō e lelei|🐋🏝️👑|Tonga has a king, and humpback whales visit to have their babies.
+TV|Tuvalu|Oc|Talofa|🏝️🐠🌊|Tuvalu is a tiny country made of nine small islands.
+VU|Vanuatu|Oc|Halo|🌋🏝️📮|Vanuatu has a post office under the sea!
+GL|Greenland|Pl|Aluu|🐻‍❄️🧊🐋|Greenland is the biggest island in the world, and it is mostly covered with ice.
+AQ|Antarctica|Pl|-|🐧🧊❄️|Antarctica is the coldest place on Earth. Penguins live there, but no country owns it.
+TW|Taiwan|Pl|Nǐ hǎo|🧋🏙️🏔️|Bubble tea was invented in Taiwan!
+XK|Kosovo|Pl|Përshëndetje|🏔️⛪🌄|Kosovo is a small place in the Balkans with high mountains.
+`;
+/* Picture clues for the quiz: iso | clue emoji | question | countries not to offer as wrong answers */
+const CLUE_RAW = `
+AU|🦘|Where do kangaroos hop around?|NZ
+CN|🐼|Where do giant pandas like me come from?|
+EG|🔺|Where are the great pyramids?|SD
+FR|🥐|Where is the Eiffel Tower?|
+IT|🍕|Where does pizza come from?|
+JP|🗻|Where is Mount Fuji?|
+IN|🐅|Where is the Taj Mahal?|BD
+US|🗽|Where is the Statue of Liberty?|
+BR|🦜|Where is most of the Amazon rainforest?|PE,CO,VE,BO,EC
+CA|🍁|Which country has a maple leaf on its flag?|
+NL|🌷|Where are there tulips and windmills everywhere?|
+NZ|🥝|Where do kiwi birds live?|AU
+MX|🌮|Where do tacos come from?|
+RU|🪆|Which is the biggest country in the world?|
+NP|🏔️|Where is Mount Everest?|CN
+PE|🦙|Where is Machu Picchu?|BO
+GB|👑|Where is Big Ben?|
+GR|🏛️|Where did the first Olympic Games happen?|
+DK|🧱|Where were LEGO bricks invented?|
+MG|🐒|Where do lemurs live?|
+EC|🐢|Where are the Galápagos giant tortoises?|
+KH|🛕|Where is the Angkor Wat temple?|
+JO|🏜️|Where is Petra, the city carved in pink rock?|
+VE|💧|Where is Angel Falls, the tallest waterfall?|
+AE|🏙️|Where is the tallest building in the world?|
+ES|💃|Where do people dance flamenco?|
+CL|🗿|Which country do Easter Island's stone heads belong to?|
+`;
+const CONT = {
+  Af:{name:'Africa',c:'#ffb44c'}, As:{name:'Asia',c:'#ff8fb1'}, Eu:{name:'Europe',c:'#8fb8ff'},
+  NA:{name:'North America',c:'#5fd394'}, SA:{name:'South America',c:'#c9a0ff'}, Oc:{name:'Oceania',c:'#4fd8d0'},
+  Pl:{name:'Special place',c:'#d5dbe8'}
+};
+const CONT_ORDER = ['Af','As','Eu','NA','SA','Oc'];
+const FALLBACK_LATLNG = { TV:[-8.52,179.2] };
+const SIMILAR = [['ID','MC'],['TD','RO'],['NL','LU'],['AU','NZ'],['IE','CI'],['NO','IS'],['SN','ML'],['VE','EC'],['CO','EC'],['SI','SK'],['SI','RU'],['SK','RU']];
+const AVATARS = ['🐬','🦁','🦄','🦖','🐯','🐰','🦊','🐸','🐙','🦉','🐢','🚀','🐨','🦋','🐳','🌟'];
+const COLORS = ['#ff8fb1','#6cc7ff','#ffc93c','#5fd394','#c9a0ff','#ffb44c','#4fd8d0','#ff8a6b'];
+
+const seg = (typeof Intl!=='undefined' && Intl.Segmenter) ? new Intl.Segmenter() : null;
+const splitEmoji = s => seg ? [...seg.segment(s)].map(x=>x.segment) : Array.from(s);
+const COUNTRIES = [], BY = {};
+RAW.trim().split('\n').forEach(line=>{
+  const [iso,name,cont,hello,emo,fact] = line.split('|').map(s=>s.trim());
+  const c = {iso,name,cont,hello:hello==='-'?'':hello,emo:splitEmoji(emo),fact,place:cont==='Pl',area:0,lat:0,lng:0,hasShape:false};
+  COUNTRIES.push(c); BY[iso]=c;
+});
+const REAL = COUNTRIES.filter(c=>!c.place);
+const CLUES = CLUE_RAW.trim().split('\n').map(l=>{const [iso,emoji,q,x]=l.split('|');return {iso,emoji,q,x:(x||'').split(',').filter(Boolean)}}).filter(c=>BY[c.iso]);
+
+/* ================= helpers ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+const hash = s => { let h=0; for(const ch of s) h=(h*31+ch.charCodeAt(0))|0; return Math.abs(h); };
+let FLAGS = {}; const flagCache = {};
+function flagSrc(iso){
+  if(flagCache[iso]) return flagCache[iso];
+  const svg = FLAGS[iso.toLowerCase()];
+  const src = svg ? 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg) : 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 3"><rect width="4" height="3" fill="#e9e4f5"/></svg>');
+  return flagCache[iso]=src;
+}
+const PANDA_SVG = `<svg viewBox="0 0 120 124" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <ellipse cx="60" cy="112" rx="34" ry="12" fill="#1d1b2e"/>
+  <ellipse cx="60" cy="96" rx="32" ry="24" fill="#fdfcff"/>
+  <ellipse cx="34" cy="100" rx="11" ry="14" fill="#1d1b2e"/><ellipse cx="86" cy="100" rx="11" ry="14" fill="#1d1b2e"/>
+  <circle cx="26" cy="26" r="15" fill="#1d1b2e"/><circle cx="94" cy="26" r="15" fill="#1d1b2e"/>
+  <circle cx="60" cy="56" r="40" fill="#fdfcff"/>
+  <path d="M22 40 Q60 2 98 40 Q96 28 60 22 Q24 28 22 40Z" fill="#e8b45a"/>
+  <path d="M14 42 Q60 30 106 42 Q104 48 60 40 Q16 48 14 42Z" fill="#c98f3a"/>
+  <rect x="50" y="20" width="20" height="6" rx="3" fill="#3fc47a"/>
+  <ellipse cx="42" cy="58" rx="12" ry="15" transform="rotate(-25 42 58)" fill="#1d1b2e"/>
+  <ellipse cx="78" cy="58" rx="12" ry="15" transform="rotate(25 78 58)" fill="#1d1b2e"/>
+  <circle cx="44" cy="57" r="5.5" fill="#fff"/><circle cx="76" cy="57" r="5.5" fill="#fff"/>
+  <circle cx="45" cy="58" r="3" fill="#1d1b2e"/><circle cx="75" cy="58" r="3" fill="#1d1b2e"/>
+  <circle cx="46" cy="56.5" r="1.2" fill="#fff"/><circle cx="76" cy="56.5" r="1.2" fill="#fff"/>
+  <ellipse cx="60" cy="72" rx="6" ry="4" fill="#1d1b2e"/>
+  <path d="M52 79 Q60 86 68 79" stroke="#1d1b2e" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <circle cx="32" cy="74" r="6" fill="#ff9db8" opacity=".7"/><circle cx="88" cy="74" r="6" fill="#ff9db8" opacity=".7"/>
+</svg>`;
+$('#bao').innerHTML = PANDA_SVG; $('#baoLoad').innerHTML = PANDA_SVG;
+
+/* ================= sound & voice ================= */
+const Voice = { tts:null, blocked:false, muted:false };
+function browserSay(text){
+  try{
+    if(!('speechSynthesis' in window)) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    const vs = speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
+    const pref = vs.find(v=>/female|zira|samantha|aria|jenny|google us/i.test(v.name)) || vs[0];
+    if(pref) u.voice = pref;
+    u.rate = 0.92; u.pitch = 1.15;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function say(text){
+  if(Voice.muted || !text) return;
+  if(Voice.tts && !Voice.blocked){
+    Voice.tts.speak(text,{voice:'airy',rate:0.95,language:'en'}).catch(e=>{
+      const c = e && e.code;
+      if(c==='not_granted'){ Voice.blocked = true; }
+      else if(c==='rate_limited'||c==='unavailable'||c==='upstream_error'){ browserSay(text); }
+    });
+    return;
+  }
+  if(!Voice.blocked) browserSay(text);
+}
+function stopTalking(){
+  try{ if(Voice.tts) Voice.tts.stop().catch(()=>{}); }catch(e){}
+  try{ if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){}
+}
+let AC = null;
+function ac(){ if(!AC){ try{ AC = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; } } if(AC.state==='suspended') AC.resume(); return AC; }
+function tone(freq,dur,type,vol,delay){
+  const a = ac(); if(!a || Voice.muted) return;
+  const t = a.currentTime + (delay||0), o = a.createOscillator(), g = a.createGain();
+  o.type = type||'sine'; o.frequency.setValueAtTime(freq,t);
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol||.12,t+.02); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t+dur+.05);
+}
+const sfx = {
+  yay(){ [523,659,784,1047].forEach((f,i)=>tone(f,.22,'triangle',.13,i*.09)); },
+  oops(){ tone(330,.16,'sine',.1); tone(247,.24,'sine',.1,.13); },
+  pop(){ tone(740,.09,'sine',.08); tone(988,.08,'sine',.06,.05); },
+  stamp(){ tone(140,.18,'square',.07); tone(90,.2,'sine',.12,.02); }
+};
+$('#soundBtn').addEventListener('click',()=>{
+  Voice.muted = !Voice.muted;
+  if(Voice.muted) stopTalking();
+  $('#soundBtn').textContent = Voice.muted ? '🔇' : '🔊';
+  $('#soundBtn').setAttribute('aria-label', Voice.muted ? 'Turn sound on' : 'Turn sound off');
+});
+
+/* ================= Bao speaks ================= */
+let talkTimer;
+function guide(text, speakText){
+  $('#speech').textContent = text || '';
+  const p = $('#bao'); p.classList.remove('talk'); void p.offsetWidth; p.classList.add('talk');
+  clearTimeout(talkTimer); talkTimer = setTimeout(()=>p.classList.remove('talk'),1100);
+  if(speakText !== false) say(speakText || text);
+}
+
+/* ================= confetti ================= */
+const cv = $('#confetti'), cx = cv.getContext('2d'); let parts = [], confRAF = 0;
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const r = cv.getBoundingClientRect(), dpr = Math.min(2,devicePixelRatio||1);
+  cv.width = r.width*dpr; cv.height = r.height*dpr; cx.setTransform(dpr,0,0,dpr,0,0);
+  const cols = ['#ffc93c','#ff6f91','#6cc7ff','#3fc47a','#c9a0ff','#ffffff'];
+  for(let i=0;i<140;i++) parts.push({x:r.width/2+(Math.random()-.5)*120,y:r.height*.42,vx:(Math.random()-.5)*13,vy:-Math.random()*13-4,s:6+Math.random()*7,c:pick(cols),r:Math.random()*6,vr:(Math.random()-.5)*.4,life:0});
+  if(!confRAF) confRAF = requestAnimationFrame(stepConf);
+}
+function stepConf(){
+  const r = cv.getBoundingClientRect(); cx.clearRect(0,0,r.width,r.height);
+  parts.forEach(p=>{ p.vy+=.35; p.vx*=.99; p.x+=p.vx; p.y+=p.vy; p.r+=p.vr; p.life++;
+    cx.save(); cx.translate(p.x,p.y); cx.rotate(p.r); cx.fillStyle=p.c; cx.fillRect(-p.s/2,-p.s/3,p.s,p.s*.66); cx.restore(); });
+  parts = parts.filter(p=>p.y<r.height+30 && p.life<220);
+  confRAF = parts.length ? requestAnimationFrame(stepConf) : 0;
+  if(!parts.length) cx.clearRect(0,0,r.width,r.height);
+}
+function celebrate(){ confetti(); sfx.yay(); }
+
+/* ================= saving explorers (shared db when available, else this browser) ================= */
+const Store = { mode:'local', db:null, players:[], loaded:false, writing:{}, dirty:{} };
+const LS_KEY = 'panda-world-players-v1';
+function defaultPlayers(){
+  return [];
+
+}
+function normalize(p){ return {id:p.id,name:String(p.name||'Explorer').slice(0,24),avatar:p.avatar||'🐬',color:p.color||'#6cc7ff',stamps:Object.assign({},p.stamps||{}),stars:Number(p.stars)||0}; }
+function useLocal(note){
+  Store.mode='local'; Store.db=null;
+  let list=null; try{ list = JSON.parse(localStorage.getItem(LS_KEY)||'null'); }catch(e){}
+  Store.players = (Array.isArray(list) && list.length ? list : defaultPlayers()).map(normalize);
+  Store.loaded = true;
+  if(note) storeNote(note);
+  renderPlayers(); refreshAll();
+}
+function storeNote(t){ const n=$('#storeNote'); if(n){ n.textContent=t||''; n.hidden=!t; } Store.note=t||''; }
+async function initStore(){
+  let db = null;
+  if(window.claude && typeof window.claude.use==='function'){ try{ db = await window.claude.use('db'); }catch(e){ db=null; } }
+  if(!db){ useLocal(); return; }
+  Store.mode='db'; Store.db=db;
+  let settled=false;
+  const timer = setTimeout(()=>{ if(!settled) storeNote("Can't reach saved explorers yet. Stamps may not be saved."); },10000);
+  try{
+    db.collection('players').onSnapshot(snap=>{
+      if(!snap.metadata.fromCache){ settled=true; clearTimeout(timer); if(Store.note && Store.note.startsWith("Can't reach")) storeNote(''); }
+      const mine = curPlayer();
+      Store.players = snap.docs.map(d=>normalize(Object.assign({id:d.id}, d.data())));
+      if(mine && (Store.writing[mine.id]||Store.dirty[mine.id])){
+        const i = Store.players.findIndex(p=>p.id===mine.id); if(i>=0) Store.players[i]=mine;
+      }
+      Store.loaded = true; renderPlayers(); refreshAll();
+    }, err=>{ settled=true; clearTimeout(timer); useLocal('Saving on this device only for now.'); });
+  }catch(e){ clearTimeout(timer); useLocal(); }
+}
+async function savePlayer(p){
+  if(Store.mode==='local'){ try{ localStorage.setItem(LS_KEY, JSON.stringify(Store.players)); }catch(e){} return; }
+  if(Store.writing[p.id]){ Store.dirty[p.id]=true; return; }
+  Store.writing[p.id]=true;
+  try{
+    do{
+      Store.dirty[p.id]=false;
+      const body = {name:p.name,avatar:p.avatar,color:p.color,stamps:p.stamps,stars:p.stars};
+      try{ await Store.db.doc('players/'+p.id).set(body); }
+      catch(e){
+        if(e && e.code==='unavailable'){ await sleep(600+Math.random()*800); await Store.db.doc('players/'+p.id).set(body); }
+        else throw e;
+      }
+    } while(Store.dirty[p.id]);
+  }catch(e){ storeNote(e && e.code==='quota_exceeded' ? 'The passport book is full. Remove an explorer to make room.' : "Couldn't save just now. Keep playing, we'll try again."); }
+  finally{ Store.writing[p.id]=false; }
+}
+async function removePlayer(id){
+  Store.players = Store.players.filter(p=>p.id!==id);
+  if(Store.mode==='local'){ try{ localStorage.setItem(LS_KEY, JSON.stringify(Store.players)); }catch(e){} }
+  else { try{ await Store.db.doc('players/'+id).delete(); }catch(e){ storeNote("Couldn't remove that explorer just now."); } }
+  if(S.playerId===id) S.playerId=null;
+  renderPlayers();
+}
+
+/* ================= game state ================= */
+const S = { playerId:null, mode:'explore', sel:null, hover:null, flash:null, hint:null, pulse:false, level:'easy', find:null, quiz:null, lastQ:null, lastFind:null };
+const curPlayer = () => Store.players.find(p=>p.id===S.playerId) || null;
+function stamp(iso){
+  const p = curPlayer(); if(!p || BY[iso].place) return false;
+  if(p.stamps[iso]) return false;
+  p.stamps[iso] = Date.now(); savePlayer(p); updateWho(); updateBubbles(); return true;
+}
+function addStar(){ const p=curPlayer(); if(!p) return; p.stars=(p.stars||0)+1; savePlayer(p); updateWho(); }
+function updateWho(){
+  const p = curPlayer(), w = $('#who');
+  if(!p){ w.hidden=true; return; }
+  w.hidden=false; w.style.setProperty('--pc',p.color);
+  w.querySelector('.av').textContent=p.avatar; w.querySelector('.who-name').textContent=p.name;
+  w.querySelector('.stars').textContent = '⭐ '+(p.stars||0);
+}
+
+/* ================= globe ================= */
+let G = null, FEATURES = [], BUBBLES = [], bubbleEls = {};
+let RANKED = [];
+function levelPool(){
+  const n = S.level==='easy' ? 40 : S.level==='more' ? 100 : RANKED.length;
+  return RANKED.slice(0,n);
+}
+function capColor(f){
+  const iso = f.iso, c = iso && BY[iso];
+  if(!c) return 'rgba(0,0,0,0)';
+  if(S.flash && S.flash.iso===iso) return S.flash.good ? 'rgba(63,196,122,.85)' : 'rgba(255,111,145,.75)';
+  if(S.hint===iso) return S.pulse ? 'rgba(255,201,60,.9)' : 'rgba(255,201,60,.35)';
+  if(S.sel===iso) return 'rgba(255,201,60,.7)';
+  if(S.hover===iso) return 'rgba(255,236,170,.5)';
+  const p = curPlayer();
+  if(p && p.stamps[iso] && S.mode!=='find') return 'rgba(63,196,122,.28)';
+  return 'rgba(255,255,255,.04)';
+}
+function polyAlt(f){
+  const iso=f.iso; if(!iso || !BY[iso]) return 0.004;
+  if((S.flash&&S.flash.iso===iso) || S.sel===iso || S.hint===iso) return 0.035;
+  if(S.hover===iso) return 0.02;
+  return 0.008;
+}
+function refreshPolys(){ if(G) G.polygonCapColor(f=>capColor(f)).polygonAltitude(f=>polyAlt(f)); }
+function refreshAll(){ updateWho(); refreshPolys(); updateBubbles(); if(!$('#passport').hidden) renderPassport(); }
+function fly(iso, altitude){
+  const c = BY[iso]; if(!G || !c || (!c.lat && !c.lng && !c.hasShape)) return;
+  G.controls().autoRotate = false;
+  G.pointOfView({lat:c.lat,lng:c.lng,altitude:altitude||1.7}, 1300);
+}
+function flash(iso, good){
+  S.flash={iso,good}; refreshPolys(); updateBubbles();
+  clearTimeout(flash.t); flash.t=setTimeout(()=>{ S.flash=null; refreshPolys(); updateBubbles(); }, good?1600:900);
+}
+setInterval(()=>{ if(S.hint){ S.pulse=!S.pulse; refreshPolys(); } }, 550);
+function makeBubble(d){
+  const el = document.createElement('button');
+  el.type='button'; el.className='bubble'; el.setAttribute('aria-label', BY[d.iso].name);
+  el.innerHTML = `<span class="b-in"><img alt="" src="${flagSrc(d.iso)}"></span>`;
+  el.style.pointerEvents='auto';
+  el.addEventListener('pointerdown', e=>e.stopPropagation());
+  el.addEventListener('click', e=>{ e.stopPropagation(); onTap(d.iso); });
+  if(S.mode==='explore') el.title = BY[d.iso].name;
+  bubbleEls[d.iso]=el; return el;
+}
+function updateBubbles(){
+  const p = curPlayer();
+  for(const iso in bubbleEls){
+    const el = bubbleEls[iso];
+    el.classList.toggle('got', !!(p && p.stamps[iso] && S.mode!=='find'));
+    el.classList.toggle('hint', S.hint===iso || (S.flash&&S.flash.iso===iso));
+    el.title = S.mode==='explore' ? BY[iso].name : '';
+  }
+}
+function setupGlobe(world, codes){
+  const NUM = {}; codes.forEach(c=>{ NUM[c[2]] = c[0]; });
+  const feats = topojson.feature(world, world.objects.countries).features;
+  const best = {};
+  feats.forEach(f=>{
+    let iso = f.id ? NUM[f.id] : null;
+    if(!iso && f.properties && f.properties.name==='Kosovo') iso='XK';
+    f.iso = (iso && BY[iso]) ? iso : null;
+    if(!f.iso) return;
+    // centroid of the biggest piece, so France points at France, not French Guiana
+    const polys = f.geometry.type==='MultiPolygon' ? f.geometry.coordinates : [f.geometry.coordinates];
+    let bigA=-1, bigP=null, tot=0;
+    polys.forEach(pc=>{ const g={type:'Polygon',coordinates:pc}; const a=d3.geoArea(g); tot+=a; if(a>bigA){bigA=a;bigP=g;} });
+    const c = BY[f.iso]; c.area += tot; c.hasShape = true;
+    if(!best[f.iso] || bigA>best[f.iso].a){ const [lng,lat]=d3.geoCentroid(bigP); best[f.iso]={a:bigA,lat,lng}; }
+  });
+  for(const iso in best){ BY[iso].lat=best[iso].lat; BY[iso].lng=best[iso].lng; }
+  for(const iso in FALLBACK_LATLNG){ const c=BY[iso]; if(c && !c.hasShape){ c.lat=FALLBACK_LATLNG[iso][0]; c.lng=FALLBACK_LATLNG[iso][1]; c.hasShape=true; } }
+  FEATURES = feats.filter(f=>f.properties.name!=='Antarctica' || f.iso);
+  RANKED = REAL.filter(c=>c.hasShape).sort((a,b)=>b.area-a.area).map(c=>c.iso);
+  BUBBLES = COUNTRIES.filter(c=>c.hasShape && c.area < 0.0004).map(c=>({iso:c.iso,lat:c.lat,lng:c.lng}));
+
+  const el = $('#globe');
+  G = new Globe(el, {animateIn:true})
+    .globeImageUrl('img/earth.jpg')
+    .bumpImageUrl('img/earth-bump.png')
+    .backgroundImageUrl('img/sky.png')
+    .showAtmosphere(true).atmosphereColor('#8fd0ff').atmosphereAltitude(0.2)
+    .polygonsData(FEATURES)
+    .polygonCapColor(f=>capColor(f))
+    .polygonSideColor(()=> 'rgba(255,255,255,.06)')
+    .polygonStrokeColor(f=> f.iso ? 'rgba(255,255,255,.5)' : 'rgba(255,255,255,.12)')
+    .polygonAltitude(f=>polyAlt(f))
+    .polygonsTransitionDuration(280)
+    .polygonLabel(f=> (S.mode==='explore' && f.iso) ? esc(BY[f.iso].name) : '')
+    .onPolygonHover(f=>{ const iso = f && f.iso ? f.iso : null; if(iso===S.hover) return; S.hover=iso; el.style.cursor = iso?'pointer':''; refreshPolys(); })
+    .onPolygonClick(f=>{ if(f && f.iso) onTap(f.iso); })
+    .onGlobeClick(()=>onOcean())
+    .htmlElementsData(BUBBLES)
+    .htmlLat('lat').htmlLng('lng').htmlAltitude(0.015)
+    .htmlElement(d=>makeBubble(d));
+  if(typeof G.htmlElementVisibilityModifier==='function'){
+    G.htmlElementVisibilityModifier((elm,visible)=>{ elm.style.opacity = visible?'1':'0'; elm.style.pointerEvents = visible?'auto':'none'; });
+  }
+  try{ G.renderer().setPixelRatio(Math.min(2, window.devicePixelRatio||1)); }catch(e){}
+  const ctr = G.controls(); ctr.autoRotate = true; ctr.autoRotateSpeed = 0.45; ctr.enableDamping = true;
+  ctr.minDistance = 130; ctr.maxDistance = 600;
+  G.pointOfView({lat:18,lng:40,altitude:2.4});
+  const sizeBubbles = pov => { const a = pov.altitude; el.style.setProperty('--bub', Math.round(Math.max(16, Math.min(34, 40 - a*9)))+'px'); };
+  if(typeof G.onZoom==='function') G.onZoom(sizeBubbles);
+  sizeBubbles({altitude:2.4});
+  const fit = () => G.width(el.clientWidth).height(el.clientHeight);
+  fit(); new ResizeObserver(fit).observe(el);
+  let idle; el.addEventListener('pointerdown', ()=>{ ctr.autoRotate=false; clearTimeout(idle); idle=setTimeout(()=>{ if(!S.sel && !S.find && !S.quiz) ctr.autoRotate=true; }, 25000); });
+}
+
+/* ================= panel ================= */
+function openPanel(html){ const p=$('#panel'); p.innerHTML=html; p.hidden=false; p.scrollTop=0; $('#app').classList.add('panel-open'); }
+function closePanel(){ const p=$('#panel'); p.hidden=true; p.innerHTML=''; $('#app').classList.remove('panel-open'); }
+function levelsHTML(){
+  const L=[['easy','Big countries'],['more','More'],['all','All 195']];
+  return `<div class="levels" role="group" aria-label="How many countries">${L.map(([k,t])=>`<button type="button" data-level="${k}" aria-pressed="${S.level===k}">${t}</button>`).join('')}</div>`;
+}
+$('#panel').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  ac();
+  if(b.classList.contains('close')){ S.sel=null; refreshPolys(); closePanel(); guide('Tap another country!', false); return; }
+  if(b.dataset.level){ S.level=b.dataset.level; sfx.pop(); if(S.mode==='find') newFind(); else if(S.mode==='quiz') newQuizRound(); return; }
+  const act = b.dataset.act;
+  if(act==='hello'){ const c=BY[b.dataset.iso]; say(c.hello); return; }
+  if(act==='again'){ const c=BY[b.dataset.iso]; say(c.fact); return; }
+  if(act==='hint') return showHint();
+  if(act==='skip'){ say('Okay, let\'s try another one!'); return newFind(); }
+  if(act==='next-find') return newFind();
+  if(act==='opt') return quizAnswer(b.dataset.iso, b);
+  if(act==='next-q') return nextQuizQ();
+  if(act==='again-quiz') return newQuizRound();
+  if(act==='say-q'){ const q=S.quiz&&S.quiz.q; if(q) say(q.speak); return; }
+});
+
+/* ================= Explore ================= */
+function exploreCard(iso, isNew){
+  const c = BY[iso], k = CONT[c.cont];
+  return `<button class="close" type="button" aria-label="Close">✕</button>
+    <img class="flag-big" alt="Flag of ${esc(c.name)}" src="${flagSrc(iso)}">
+    <h2>${esc(c.name)}</h2>
+    <span class="chip" style="--chip:${k.c}">${esc(k.name)}</span>
+    ${c.hello ? `<div class="hello"><span class="lbl">Say hello</span><button class="say-btn" type="button" data-act="hello" data-iso="${iso}"><span class="e">🔊</span>${esc(c.hello)}!</button></div>` : ''}
+    <div class="emojis" aria-hidden="true">${c.emo.map(e=>`<span>${e}</span>`).join('')}</div>
+    <p class="fact">${esc(c.fact)}</p>
+    <div class="row"><button class="btn" type="button" data-act="again" data-iso="${iso}">🔊 Hear it again</button></div>
+    ${isNew ? `<div class="newstamp"><span class="e">📘</span>New stamp in your passport!</div>` : ''}`;
+}
+function selectExplore(iso){
+  const c = BY[iso]; S.sel = iso; refreshPolys(); fly(iso, c.area>0.02 ? 2.0 : 1.4);
+  const isNew = stamp(iso);
+  openPanel(exploreCard(iso, isNew));
+  if(isNew) setTimeout(()=>sfx.stamp(), 150); else sfx.pop();
+  const hello = c.hello ? (c.place ? ` People there say ${c.hello}.` : ` In ${c.name}, people say ${c.hello}!`) : '';
+  guide(`This is ${c.name}!`, `This is ${c.name}!${hello} ${c.fact}`);
+}
+function onOcean(){
+  if(S.mode==='explore'){ if(S.sel){ S.sel=null; refreshPolys(); closePanel(); } guide('Splash! That\'s the big blue ocean. Tap on land to visit a country.'); }
+  else if(S.mode==='find' && S.find && !S.find.done){ sfx.oops(); guide('That\'s the ocean! Try tapping on land.'); }
+}
+
+/* ================= Find it ================= */
+function newFind(){
+  S.hint=null; S.flash=null; S.sel=null;
+  const p = curPlayer(), pool = levelPool();
+  const fresh = pool.filter(i=>i!==S.lastFind && !(p && p.stamps[i]));
+  const target = (fresh.length && Math.random()<.7) ? pick(fresh) : pick(pool.filter(i=>i!==S.lastFind));
+  S.lastFind = target;
+  S.find = {target, tries:0, done:false};
+  refreshPolys(); updateBubbles(); renderFind();
+  G.controls().autoRotate=false;
+  G.pointOfView({altitude:2.5}, 900);
+  guide(`Can you find ${BY[target].name}?`);
+}
+function renderFind(){
+  const f = S.find, c = BY[f.target];
+  if(!f.done){
+    openPanel(`${levelsHTML()}
+      <div class="find-head">
+        <img class="flag-mid" alt="Flag of ${esc(c.name)}" src="${flagSrc(f.target)}">
+        <div style="min-width:0"><p class="ask">Can you find</p><h2>${esc(c.name)}?</h2>
+        <p class="lbl" style="margin:4px 0 0">It's in ${esc(CONT[c.cont].name)}</p></div>
+      </div>
+      <div class="row"><button class="btn sun" type="button" data-act="hint">💡 Hint</button><button class="btn" type="button" data-act="skip">Skip ➜</button></div>`);
+  } else {
+    openPanel(`${levelsHTML()}
+      <div class="big-cheer" aria-hidden="true">🎉</div>
+      <h2>You found ${esc(c.name)}!</h2>
+      <img class="flag-mid" alt="Flag of ${esc(c.name)}" src="${flagSrc(f.target)}">
+      <p class="fact">${esc(c.fact)}</p>
+      ${f.isNew ? `<div class="newstamp"><span class="e">📘</span>New stamp in your passport!</div>` : ''}
+      <div class="row"><button class="btn go" type="button" data-act="next-find">Find another ➜</button></div>`);
+  }
+}
+function showHint(){
+  const f=S.find; if(!f || f.done) return;
+  S.hint=f.target; refreshPolys(); updateBubbles(); fly(f.target, 2.1);
+  guide(`Look for the twinkling yellow spot! ${BY[f.target].name} is in ${CONT[BY[f.target].cont].name}.`);
+}
+function findTap(iso){
+  const f = S.find; if(!f || f.done) return;
+  if(iso===f.target){
+    f.done=true; S.hint=null; flash(iso,true); celebrate(); addStar();
+    f.isNew = stamp(iso); fly(iso, BY[iso].area>0.02?1.9:1.4); renderFind();
+    guide(`Yes! You found ${BY[iso].name}! You get a star!`, `Yes! You found ${BY[iso].name}! ${BY[iso].fact}`);
+  } else {
+    f.tries++; flash(iso,false); sfx.oops();
+    if(f.tries>=2){ guide(`That's ${BY[iso].name}. Here's a hint!`); setTimeout(showHint, 1400); }
+    else guide(`That's ${BY[iso].name}. Try again!`);
+  }
+}
+
+/* ================= Quiz ================= */
+function similar(a,b){ return SIMILAR.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a)); }
+function newQuizRound(){ S.quiz={n:0,total:5,score:0,results:[],q:null}; S.sel=null; S.hint=null; nextQuizQ(); }
+function nextQuizQ(){
+  const qz=S.quiz; if(qz.n>=qz.total) return quizEnd();
+  qz.n++;
+  const pool = levelPool();
+  let target, clue=null;
+  if(qz.n%2===0){ clue = pick(CLUES.filter(c=>c.iso!==S.lastQ)); target=clue.iso; }
+  else target = pick(pool.filter(i=>i!==S.lastQ));
+  S.lastQ = target;
+  const avoid = new Set([target, ...(clue?clue.x:[])]);
+  const others = shuffle((clue ? RANKED.slice(0,60) : pool).filter(i=>!avoid.has(i) && !similar(i,target))).slice(0,2);
+  const c = BY[target];
+  qz.q = { target, clue, opts:shuffle([target,...others]), wrong:[], done:false,
+           speak: clue ? clue.q : `Which flag belongs to ${c.name}?` };
+  S.sel=null; refreshPolys(); renderQuiz(); guide(qz.q.speak);
+}
+function renderQuiz(){
+  const qz=S.quiz, q=qz.q, c=BY[q.target];
+  const dots = Array.from({length:qz.total},(_,i)=>`<i class="${i<qz.results.length ? (qz.results[i]?'ok':'on') : (i===qz.n-1?'on':'')}"></i>`).join('');
+  const head = q.clue
+    ? `<div class="clue" aria-hidden="true">${q.clue.emoji}</div><h2 style="font-size:26px">${esc(q.clue.q)}</h2>`
+    : `<p class="ask">Which flag belongs to</p><h2>${esc(c.name)}?</h2>`;
+  const opts = q.opts.map(iso=>{
+    const cls = q.done && iso===q.target ? 'right' : q.wrong.includes(iso) ? 'wrong' : '';
+    const label = q.clue || q.done || q.wrong.includes(iso) ? `<span>${esc(BY[iso].name)}</span>` : '';
+    return `<button class="opt ${cls}" type="button" data-act="opt" data-iso="${iso}" ${q.done||q.wrong.includes(iso)?'disabled':''} aria-label="${q.clue?esc(BY[iso].name):'Flag option'}"><img alt="" src="${flagSrc(iso)}">${label}</button>`;
+  }).join('');
+  openPanel(`${levelsHTML()}<div class="dots" aria-label="Question ${qz.n} of ${qz.total}">${dots}</div>
+    ${head}
+    <div class="row" style="margin-top:6px"><button class="btn" type="button" data-act="say-q">🔊 Say it again</button></div>
+    <div class="opts">${opts}</div>
+    ${q.done ? `<p class="fact">${esc(c.fact)}</p><div class="row"><button class="btn go" type="button" data-act="next-q">${qz.n>=qz.total?'See my stars ➜':'Next ➜'}</button></div>` : ''}`);
+}
+function quizAnswer(iso){
+  const qz=S.quiz, q=qz && qz.q; if(!q || q.done) return;
+  if(iso===q.target){
+    q.done=true; const first = q.wrong.length===0; qz.results.push(first); if(first){ qz.score++; addStar(); }
+    celebrate(); stamp(iso); S.sel=iso; refreshPolys(); fly(iso, BY[iso].area>0.02?2.0:1.5);
+    renderQuiz(); guide(`Yes! That's ${BY[iso].name}!`, `Yes! That's ${BY[iso].name}! ${BY[iso].fact}`);
+  } else {
+    q.wrong.push(iso); sfx.oops(); renderQuiz();
+    guide(q.clue ? `Not ${BY[iso].name}. Try again!` : `That's the flag of ${BY[iso].name}. Try again!`);
+  }
+}
+function quizEnd(){
+  const qz=S.quiz, p=curPlayer();
+  const stars = '⭐'.repeat(qz.score) || '🌱';
+  openPanel(`${levelsHTML()}<div class="big-cheer" aria-hidden="true">${stars}</div>
+    <h2>Great job${p?', '+esc(p.name):''}!</h2>
+    <p class="fact">You got ${qz.score} out of ${qz.total} right on the first try.</p>
+    <div class="row"><button class="btn go" type="button" data-act="again-quiz">Play again ➜</button></div>`);
+  celebrate();
+  guide(`Great job${p?', '+p.name:''}! You got ${qz.score} ${qz.score===1?'star':'stars'}!`);
+  S.quiz.q=null;
+}
+
+/* ================= tap router & modes ================= */
+function onTap(iso){
+  ac(); G.controls().autoRotate=false;
+  if(S.mode==='explore') selectExplore(iso);
+  else if(S.mode==='find') findTap(iso);
+  else if(S.mode==='quiz'){ guide(`That's ${BY[iso].name}! Pick an answer on the card.`); }
+}
+function setMode(m){
+  if(m==='passport'){ openPassport(); return; }
+  S.mode=m; S.sel=null; S.hint=null; S.flash=null; S.find=null; S.quiz=null;
+  document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.mode===m)));
+  closePanel(); refreshPolys(); updateBubbles();
+  if(m==='explore'){ const p=curPlayer(); guide(`Spin the globe and tap any country to visit it${p?', '+p.name:''}!`); }
+  else if(m==='find') newFind();
+  else if(m==='quiz') newQuizRound();
+}
+$('#modes').addEventListener('click', e=>{ const b=e.target.closest('button[data-mode]'); if(!b) return; ac(); sfx.pop(); setMode(b.dataset.mode); });
+
+/* ================= Passport ================= */
+function openPassport(){
+  const ov=$('#passport'); renderPassport(); ov.hidden=false; ov.scrollTop=0;
+  document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.mode==='passport')));
+  const p=curPlayer(), n = p ? REAL.filter(c=>p.stamps[c.iso]).length : 0;
+  guide(n ? `Wow! You have ${n} ${n===1?'stamp':'stamps'} in your passport!` : 'Your passport is empty. Visit countries to collect stamps!');
+}
+function closePassport(){
+  $('#passport').hidden=true;
+  document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.mode===S.mode)));
+}
+function renderPassport(){
+  const p=curPlayer(); if(!p) return;
+  const got = REAL.filter(c=>p.stamps[c.iso]).length;
+  const sections = CONT_ORDER.map(k=>{
+    const list = REAL.filter(c=>c.cont===k).sort((a,b)=>a.name.localeCompare(b.name));
+    const n = list.filter(c=>p.stamps[c.iso]).length;
+    const items = list.map(c=> p.stamps[c.iso]
+      ? `<button class="stamp" type="button" data-iso="${c.iso}" style="--sc:${CONT[k].c};transform:rotate(${(hash(c.iso)%7)-3}deg)"><img alt="" src="${flagSrc(c.iso)}">${esc(c.name)}</button>`
+      : `<div class="stamp empty" aria-label="Not visited yet"><span class="q">?</span></div>`).join('');
+    return `<section class="cont"><h3>${CONT[k].name} <small>${n} of ${list.length}</small></h3><div class="stamps">${items}</div></section>`;
+  }).join('');
+  $('#passport').innerHTML = `<div class="ov-inner"><div class="book">
+    <div class="cover" style="--pc:${esc(p.color)}">
+      <div class="av">${esc(p.avatar)}</div>
+      <div style="min-width:0"><div class="pp">Passport</div><div class="pn">${esc(p.name)}</div></div>
+      <div class="tot"><b>${got}</b>of ${REAL.length} countries · ⭐ ${p.stars||0}</div>
+      <button class="close" type="button" aria-label="Close passport">✕</button>
+      <div class="bar" aria-hidden="true"><i style="width:${Math.max(2,got/REAL.length*100)}%"></i></div>
+    </div>${sections}</div></div>`;
+}
+$('#passport').addEventListener('click', e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  if(b.classList.contains('close')){ closePassport(); return; }
+  if(b.dataset.iso){ closePassport(); if(S.mode!=='explore') setMode('explore'); selectExplore(b.dataset.iso); }
+});
+
+/* ================= Players ================= */
+let editing = null;
+function renderPlayers(){
+  const ov = $('#players'); if(ov.hidden) return;
+  if(editing){ renderEdit(); return; }
+  const cards = Store.players.map(p=>{
+    const n = REAL.filter(c=>p.stamps[c.iso]).length;
+    return `<div style="position:relative"><button class="pcard" type="button" data-pick="${esc(p.id)}" style="--pc:${esc(p.color)}">
+      <span class="av">${esc(p.avatar)}</span><span class="nm">${esc(p.name)}</span><span class="meta">📘 ${n} stamps · ⭐ ${p.stars||0}</span></button>
+      <button class="edit-pen" type="button" data-edit="${esc(p.id)}" aria-label="Change ${esc(p.name)}">✏️</button></div>`;
+  }).join('');
+  ov.innerHTML = `<div class="ov-inner">
+    <div class="panda">${PANDA_SVG}</div>
+    <h1>Who's exploring today?</h1>
+    <div class="pcards">${Store.loaded ? cards : '<p class="note">Finding your explorers…</p>'}
+      <button class="pcard add" type="button" data-add="1"><span class="av">➕</span><span class="nm">New explorer</span></button></div>
+    <p class="note" id="storeNote" ${Store.note?'':'hidden'}>${esc(Store.note||'')}</p>
+  </div>`;
+}
+function renderEdit(){
+  const e = editing, isNew = !e.id;
+  $('#players').innerHTML = `<div class="ov-inner"><form class="form" id="editForm" novalidate>
+    <h2>${isNew?'New explorer':'Change explorer'}</h2>
+    <label class="lbl" for="pname">Name</label>
+    <input type="text" id="pname" maxlength="24" value="${esc(e.name)}" placeholder="Name" autocomplete="off">
+    <span class="lbl">Pick an animal</span>
+    <div class="pick" role="group" aria-label="Animal">${AVATARS.map(a=>`<button type="button" data-av="${a}" aria-pressed="${e.avatar===a}">${a}</button>`).join('')}</div>
+    <span class="lbl">Pick a color</span>
+    <div class="pick colors" role="group" aria-label="Color">${COLORS.map(c=>`<button type="button" data-col="${c}" aria-pressed="${e.color===c}" style="background:${c}" aria-label="Color"></button>`).join('')}</div>
+    <div class="row">
+      <button class="btn go" type="submit">${isNew?'Start exploring ➜':'Save'}</button>
+      <button class="btn" type="button" data-cancel="1">Back</button>
+      ${isNew?'':`<button class="btn danger ${e.armed?'armed':''}" type="button" data-del="1">${e.armed?'Tap again to remove':'Remove explorer'}</button>`}
+    </div>
+    <p class="note" id="formMsg" style="color:var(--paper-soft)" hidden></p>
+  </form></div>`;
+  $('#pname').addEventListener('input', ev=>{ editing.name = ev.target.value; });
+}
+function openPlayers(){ editing=null; $('#players').hidden=false; renderPlayers(); }
+$('#who').addEventListener('click', ()=>{ ac(); stopTalking(); openPlayers(); });
+$('#players').addEventListener('click', ev=>{
+  const b = ev.target.closest('button'); if(!b) return; ac();
+  if(b.dataset.pick){ choosePlayer(b.dataset.pick); return; }
+  if(b.dataset.add){ editing={id:null,name:'',avatar:pick(AVATARS),color:pick(COLORS)}; renderEdit(); setTimeout(()=>$('#pname').focus(),50); return; }
+  if(b.dataset.edit){ const p=Store.players.find(x=>x.id===b.dataset.edit); if(p){ editing={id:p.id,name:p.name,avatar:p.avatar,color:p.color}; renderEdit(); } return; }
+  if(b.dataset.av){ editing.avatar=b.dataset.av; sfx.pop(); renderEdit(); return; }
+  if(b.dataset.col){ editing.color=b.dataset.col; sfx.pop(); renderEdit(); return; }
+  if(b.dataset.cancel){ editing=null; renderPlayers(); return; }
+  if(b.dataset.del){ if(!editing.armed){ editing.armed=true; renderEdit(); return; } const id=editing.id; editing=null; removePlayer(id); return; }
+});
+$('#players').addEventListener('submit', ev=>{
+  ev.preventDefault();
+  const name = (editing.name||'').trim();
+  if(!name){ const m=$('#formMsg'); m.textContent='Type a name first.'; m.hidden=false; $('#pname').focus(); return; }
+  if(editing.id){
+    const p = Store.players.find(x=>x.id===editing.id);
+    if(p){ p.name=name; p.avatar=editing.avatar; p.color=editing.color; savePlayer(p); }
+    editing=null; renderPlayers(); updateWho();
+  } else {
+    const slug = name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,20) || 'explorer';
+    const id = slug + '-' + Math.random().toString(36).slice(2,6);
+    const p = {id,name,avatar:editing.avatar,color:editing.color,stamps:{},stars:0};
+    Store.players.push(p); savePlayer(p); editing=null; choosePlayer(id);
+  }
+});
+function choosePlayer(id){
+  const p = Store.players.find(x=>x.id===id); if(!p) return;
+  S.playerId = id; try{ localStorage.setItem('panda-world-last', id); }catch(e){}
+  $('#players').hidden=true; editing=null;
+  sfx.yay(); updateWho(); refreshAll();
+  S.mode='explore'; setMode('explore');
+  guide(`Hi ${p.name}! I'm Bao the panda. Spin the globe and tap any country to visit it!`);
+}
+
+/* ================= keyboard ================= */
+document.addEventListener('keydown', e=>{
+  if(e.key!=='Escape') return;
+  if(!$('#passport').hidden){ e.preventDefault(); closePassport(); }
+  else if(!$('#players').hidden && curPlayer()){ e.preventDefault(); $('#players').hidden=true; }
+  else if(!$('#panel').hidden && S.mode==='explore'){ e.preventDefault(); S.sel=null; refreshPolys(); closePanel(); }
+});
+
+/* ================= start ================= */
+async function getJSON(u){ const r = await fetch(u); if(!r.ok) throw new Error(u+' '+r.status); return r.json(); }
+(async function start(){
+  if(window.claude && typeof window.claude.use==='function'){
+    window.claude.use('tts').then(t=>{ Voice.tts=t; }).catch(()=>{});
+  }
+  initStore();
+  try{
+    const [world, codes, flags] = await Promise.all([getJSON('data/world.json'), getJSON('data/codes.json'), getJSON('data/flags.json')]);
+    FLAGS = flags;
+    if(typeof Globe!=='function') throw new Error('globe library missing');
+    setupGlobe(world, codes);
+  }catch(err){
+    console.error(err);
+    $('#loadMsg').textContent = "Oh no, the globe didn't load. Check the internet connection and reload the page.";
+    return;
+  }
+  setTimeout(()=>{ $('#loading').hidden=true; }, 600);
+  $('#players').hidden=false; renderPlayers();
+  $('#speech').textContent = '';
+})();
+</script>
+
+</body>
+</html>

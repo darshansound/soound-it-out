@@ -153,6 +153,8 @@ function Landing() {
       </main>
 
       <footer className="border-t border-border py-8 text-center text-sm text-muted-foreground">
+        <Link to="/world" className="font-semibold hover:text-foreground">World Map</Link>
+        <span className="px-2">·</span>
         <Link to="/contact" className="font-semibold hover:text-foreground">
           Contact us
         </Link>
