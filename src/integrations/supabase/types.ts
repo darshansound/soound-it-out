@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.18"
   }
   public: {
     Tables: {
@@ -25,6 +25,7 @@ export type Database = {
           phoneme: string | null
           word_id: string
         }
+        ComputedFields: never
         Insert: {
           child_id: string
           correct: boolean
@@ -69,6 +70,7 @@ export type Database = {
           id: string
           sticker_id: string
         }
+        ComputedFields: never
         Insert: {
           child_id: string
           earned_at?: string
@@ -99,6 +101,7 @@ export type Database = {
           name: string
           parent_id: string
         }
+        ComputedFields: never
         Insert: {
           avatar?: string
           created_at?: string
@@ -126,6 +129,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -157,6 +161,7 @@ export type Database = {
           unlocked: boolean
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           child_id: string
           id?: string
@@ -198,6 +203,7 @@ export type Database = {
           position: number
           title: string
         }
+        ComputedFields: never
         Insert: {
           description: string
           graphemes?: string[]
@@ -221,6 +227,7 @@ export type Database = {
           email: string | null
           id: string
         }
+        ComputedFields: never
         Insert: {
           consent_accepted_at?: string | null
           created_at?: string
@@ -241,6 +248,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -264,6 +272,7 @@ export type Database = {
           updated_at: string
           word_id: string
         }
+        ComputedFields: never
         Insert: {
           child_id: string
           correct_streak?: number
@@ -309,6 +318,7 @@ export type Database = {
           position: number
           text: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           level_id: string
