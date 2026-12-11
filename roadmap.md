@@ -16,7 +16,7 @@
 - [x] Ellie the elephant mascot + surprise sticker rewards + sticker book
 
 ## Privacy and parent safeguards
-- [ ] Restrict Google Analytics to four public pages and update privacy disclosures.
-- [ ] Add a grown-up addition gate for child-screen navigation to the dashboard.
-- [ ] Confirm child removal, including failure and pending states.
-- [ ] Check safety rules and browser flows.
+- [x] Restrict Google Analytics to four public pages and update privacy disclosures.
+- [x] Add a grown-up addition gate for child-screen navigation to the dashboard.
+- [x] Confirm child removal, including failure and pending states.
+- [ ] Signed-in browser check of grown-up gate and removal dialog: needs a test account or user preview check.
