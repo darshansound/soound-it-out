@@ -13,6 +13,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { ParentSafety } from "@/components/ParentSafety";
 
 function NotFoundComponent() {
   return (
@@ -103,16 +104,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],
-    scripts: [
-      {
-        src: "https://www.googletagmanager.com/gtag/js?id=@secret:GOOGLE_ANALYTICS_MEASUREMENT_ID",
-        async: true,
-      },
-      {
-        type: "text/javascript",
-        children: `window.dataLayer = window.dataLayer || [];\nfunction gtag(){dataLayer.push(arguments);}\ngtag('js', new Date());\ngtag('config', '@secret:GOOGLE_ANALYTICS_MEASUREMENT_ID');`,
-      },
-    ],
   }),
   shellComponent: RootShell,
   component: RootComponent,
@@ -149,6 +140,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <ParentSafety />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
       <Toaster richColors position="top-center" />

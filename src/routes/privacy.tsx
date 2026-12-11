@@ -84,8 +84,8 @@ function Privacy() {
           <PolicySection title="3. Sharing and advertising">
             <p>
               We do not sell personal information. We do not show advertising to children or parents.
-              We only share data with service providers needed to run the app (hosting, authentication,
-              database), and only as far as necessary to operate the service.
+              We share data with service providers for hosting, authentication, data storage, and
+              the analytics described below, only as far as necessary to operate and understand the service.
             </p>
           </PolicySection>
 
@@ -114,7 +114,18 @@ function Privacy() {
             </p>
           </PolicySection>
 
-          <PolicySection title="7. Contact us">
+          <PolicySection title="7. Analytics">
+            <div className="space-y-3">
+              <p>Google Analytics loads only on our public Home, Privacy, Terms, and Contact pages. It does not load on sign-in pages, the parent dashboard, child profiles, phonics play screens, sessions, or sticker books. We do not send child names, learning progress, or contact-form contents to Google Analytics.</p>
+              <p>Google receives public-page visit and device information. Google Analytics may use cookies on your device to measure visits and returning visitors. Advertising personalization and Google signals are disabled. See <a href="https://policies.google.com/privacy" className="underline underline-offset-4">Google&apos;s privacy policy</a> for how Google handles this information.</p>
+              <p>Separately, Lovable provides site-wide visitor analytics. It uses no cookies, stores nothing on your device, does not keep IP addresses, and does not identify visitors. It records pages visited, where visitors came from, country, browser, operating system and device type, time on page, page speed, errors, and clicks. Detailed data is kept for 90 days and daily summaries for a year.</p>
+              <p>We record clicks and other actions for every visitor, unless your browser sends a Global Privacy Control signal. We count basic visit statistics for every visitor: pages visited, time on page, page speed and errors. This uses no cookies and doesn&apos;t identify you.</p>
+              <p>Lovable collects this data for us. <a href="https://lovable.dev/privacy" className="underline underline-offset-4">Lovable&apos;s privacy policy</a> explains how it handles it.</p>
+              <p>Our hosting provider sets one strictly necessary cookie. It makes sure every page you load comes from the same version of the site. It holds no information about you and expires within 7 days. Parent sign-in also stores the session on your device to keep you signed in; account and learning data are handled by Lovable Cloud.</p>
+            </div>
+          </PolicySection>
+
+          <PolicySection title="8. Contact us">
             <p>
               For privacy questions or deletion requests, please use the{" "}
               <Link to="/contact" className="font-semibold underline underline-offset-4 hover:text-foreground">
@@ -125,7 +136,7 @@ function Privacy() {
           </PolicySection>
         </section>
 
-        <p className="mt-10 text-sm text-muted-foreground">Last updated: September 2, 2026</p>
+        <p className="mt-10 text-sm text-muted-foreground">Last updated: December 11, 2026</p>
       </main>
 
       <footer className="border-t border-border py-8 text-center text-sm text-muted-foreground">

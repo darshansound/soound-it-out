@@ -14,3 +14,9 @@
 - [x] Privacy page (/privacy) + Terms page (/terms), footer links
 - [x] Level path: rings replaced with 3-star badges
 - [x] Ellie the elephant mascot + surprise sticker rewards + sticker book
+
+## Privacy and parent safeguards
+- [ ] Restrict Google Analytics to four public pages and update privacy disclosures.
+- [ ] Add a grown-up addition gate for child-screen navigation to the dashboard.
+- [ ] Confirm child removal, including failure and pending states.
+- [ ] Check safety rules and browser flows.

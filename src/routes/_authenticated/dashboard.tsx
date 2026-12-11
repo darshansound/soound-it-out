@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel } from "@/components/ui/alert-dialog";
+import { removalMessage } from "@/lib/parent-safety";
 import {
   Dialog,
   DialogContent,
@@ -43,6 +45,7 @@ function Dashboard() {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [avatar, setAvatar] = useState<string>("fox");
+  const [childToRemove, setChildToRemove] = useState<{ id: string; name: string } | null>(null);
 
   const createChild = useMutation({
     mutationFn: async () => {
@@ -69,8 +72,10 @@ function Dashboard() {
       if (error) throw new Error(error.message);
     },
     onSuccess: async () => {
+      setChildToRemove(null);
       await queryClient.invalidateQueries({ queryKey: ["children"] });
     },
+    onError: (e: Error) => toast.error(`Could not remove profile: ${e.message}`),
   });
 
   async function signOut() {
@@ -198,7 +203,7 @@ function Dashboard() {
                   size="sm"
                   variant="ghost"
                   className="text-destructive"
-                  onClick={() => removeChild.mutate(child.id)}
+                  onClick={() => setChildToRemove({ id: child.id, name: child.name })}
                 >
                   Remove
                 </Button>
@@ -208,6 +213,20 @@ function Dashboard() {
           ))}
         </div>
       </div>
+      <AlertDialog open={childToRemove !== null} onOpenChange={(open) => { if (!open && !removeChild.isPending) setChildToRemove(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remove {childToRemove?.name}?</AlertDialogTitle>
+            <AlertDialogDescription>{childToRemove ? removalMessage(childToRemove.name) : ""}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={removeChild.isPending}>Cancel</AlertDialogCancel>
+            <Button variant="destructive" disabled={removeChild.isPending} onClick={() => { if (childToRemove) removeChild.mutate(childToRemove.id); }}>
+              {removeChild.isPending ? "Removing…" : "Remove profile"}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </main>
   );
 }
