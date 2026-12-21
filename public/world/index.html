@@ -4,13 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Spin the globe with Bao the panda and explore all 195 countries: flags, hellos, fun facts, a find-it game, a flag quiz and a passport to fill with stamps.">
+<meta name="claude:search" content="A geography game for young children on a realistic spinning 3D globe. Bao the panda leads story missions to find lost postcards, children rescue baby animals by hopping them across stepping stones, play find-the-country, flag quiz, animal safari and continents games, and spend bamboo coins on outfits for Bao and decorations for his treehouse.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%8D%3C/text%3E%3C/svg%3E">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box;height:100%}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body><title>Panda World Adventure</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600;700&display=swap">
 <style>
 /* Layout: one full-screen globe floating in space; a top bar, a bottom mode bar, Bao the panda
    in a corner and a paper "passport card" panel (right side on wide screens, bottom sheet on phones).
@@ -29,8 +30,9 @@
   --berry:#ff6f91;
   --sky:#6cc7ff;
   --shadow:0 10px 30px rgba(3,6,25,.55);
-  --font-display:'Baloo 2','Trebuchet MS','Segoe UI',system-ui,sans-serif;
-  --font-body:'Nunito','Segoe UI',system-ui,-apple-system,sans-serif;
+  /* Andika: built for beginning readers (single-storey a and g). Fredoka: round, friendly headings. */
+  --font-display:'Fredoka','Trebuchet MS','Segoe UI',system-ui,sans-serif;
+  --font-body:'Andika','Segoe UI',system-ui,-apple-system,sans-serif;
   --emoji:'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif;
   color-scheme:dark;
 }
@@ -167,6 +169,184 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 .stamp.empty{border-color:var(--paper-2);background:transparent;color:var(--paper-soft);cursor:default}
 .stamp.empty .q{width:56px;aspect-ratio:4/3;border-radius:4px;background:var(--paper-2);display:grid;place-items:center;font-family:var(--font-display);font-size:22px}
 
+/* games menu */
+.back{border:0;background:var(--paper-2);color:var(--paper-ink);border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;margin-bottom:10px}
+.gtiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.gtile{border:3px solid transparent;border-radius:20px;background:var(--paper-2);color:var(--paper-ink);padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:13px;line-height:1.25;min-width:0}
+.gtile .gi{font-family:var(--emoji);font-size:42px;line-height:1.1}
+.gtile b{font-family:var(--font-display);font-size:19px;font-weight:700}
+.gtile:hover{border-color:var(--sun)}
+.opts.two{grid-template-columns:1fr 1fr}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+/* continents */
+.cont-chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.cont-chips span{padding:4px 10px;border-radius:999px;background:var(--paper-2);font-weight:700;font-size:13px;color:var(--paper-soft);min-width:28px;text-align:center}
+.cont-chips span.got{background:var(--cc);color:var(--paper-ink)}
+/* race */
+.board{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.board .sc{display:flex;align-items:center;gap:6px;padding:3px 12px 3px 3px;border-radius:999px;background:var(--paper-2);font-weight:700;font-size:14px}
+.board .sc b{font-family:var(--font-display);font-size:18px}
+.board .sc.now{background:var(--sun)}
+.board .av,.turn .av,.rp .av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--pc);font-family:var(--emoji);font-size:17px;flex:none}
+.turn{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-size:24px;font-weight:700}
+.turn .av{width:46px;height:46px;font-size:26px}
+.race-pick{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+.rp{border:3px solid transparent;border-radius:999px;background:var(--paper-2);padding:3px 14px 3px 3px;display:flex;align-items:center;gap:8px;font-weight:700;color:var(--paper-ink)}
+.rp[aria-pressed="true"]{border-color:var(--leaf);background:#dff6e8}
+/* names on small-country flags (Explore, mouse) */
+.bubble .b-name{display:none;position:absolute;left:50%;top:100%;transform:translateX(-50%);white-space:nowrap;background:var(--paper);color:var(--paper-ink);font-family:var(--font-display);font-weight:700;font-size:15px;padding:3px 10px;border-radius:10px;box-shadow:var(--shadow);pointer-events:none}
+#globe.names .bubble:hover .b-name,#globe.names .bubble:focus-visible .b-name{display:block}
+/* trophies & hats */
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;padding-bottom:12px}
+.trophy{border-radius:16px;background:#fff;padding:8px 6px;text-align:center;font-size:12px;font-weight:700;line-height:1.2;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.trophy .ti{font-family:var(--emoji);font-size:34px;line-height:1.15}
+.trophy.locked{background:transparent;border:2px dashed var(--paper-2);color:var(--paper-soft)}
+.trophy.locked .ti{filter:grayscale(1);opacity:.35}
+.hats{display:flex;flex-wrap:wrap;gap:10px;padding-bottom:12px}
+.hat{border:3px solid transparent;border-radius:18px;background:#fff;padding:6px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:700;color:var(--paper-ink)}
+.hat svg{width:64px;height:64px}
+.hat[aria-pressed="true"]{border-color:var(--leaf);background:#dff6e8}
+.hat:disabled{opacity:.55;cursor:default}
+.hat:disabled svg{filter:grayscale(1)}
+#award{position:absolute;inset:0;z-index:35;display:grid;place-items:center;background:rgba(7,10,34,.6);padding-inline:16px}
+.award-card{background:var(--paper);color:var(--paper-ink);border-radius:28px;padding:26px 28px;text-align:center;width:min(380px,100%);box-shadow:var(--shadow);animation:thunk .5s cubic-bezier(.3,1.6,.5,1)}
+.award-card .ai{font-family:var(--emoji);font-size:76px;line-height:1.1}
+.award-card .ai-svg svg{width:130px;height:130px}
+.award-card h2{font-family:var(--font-display);font-weight:700;font-size:30px;margin:4px 0}
+/* grown-ups */
+.grown{position:relative;overflow:hidden;border:2px solid rgba(255,255,255,.25);background:transparent;color:var(--muted);border-radius:999px;padding:8px 20px;font-weight:700;user-select:none;-webkit-user-select:none;touch-action:none}
+.grown .fill{position:absolute;inset:0;width:0;background:rgba(255,201,60,.35)}
+.grown.holding .fill{width:100%;transition:width 1.5s linear}
+.grown .t{position:relative}
+.pv{width:100%;max-width:960px;display:flex;flex-direction:column;gap:16px;text-align:left}
+.pv-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pcard2{background:var(--paper);color:var(--paper-ink);border-radius:24px;padding:20px;display:grid;gap:16px;box-shadow:var(--shadow)}
+.pc-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pc-top .av{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--pc);font-family:var(--emoji);font-size:32px}
+.pc-top h2{font-family:var(--font-display);font-weight:700;font-size:28px;margin:0}
+.pc-top .meta{margin-left:auto;font-weight:700;color:var(--paper-soft)}
+.pcard2 .lbl{margin:0 0 6px}
+.pbars{display:grid;gap:6px}
+.pbar{display:grid;grid-template-columns:118px 1fr 62px;gap:10px;align-items:center;font-size:14px;font-weight:700}
+.bar2{height:10px;border-radius:99px;background:var(--paper-2);overflow:hidden}
+.bar2 i{display:block;height:100%;border-radius:99px}
+.num{font-variant-numeric:tabular-nums;text-align:right;color:var(--paper-soft)}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.choices{display:flex;flex-wrap:wrap;gap:8px}
+.choice{border:3px solid transparent;border-radius:16px;background:var(--paper-2);padding:8px 12px;text-align:left;color:var(--paper-ink);display:flex;flex-direction:column;gap:2px;font-size:13px;line-height:1.3;max-width:230px}
+.choice b{font-size:15px}
+.choice[aria-pressed="true"]{border-color:var(--leaf);background:#dff6e8}
+.choice.small b::before{content:"○ ";font-family:var(--font-body)}
+.choice.small[aria-pressed="true"] b::before{content:"✓ "}
+.flagchips{display:flex;flex-wrap:wrap;gap:6px}
+.fc{display:flex;align-items:center;gap:6px;background:var(--paper-2);border-radius:999px;padding:3px 10px 3px 3px;font-size:13px;font-weight:700}
+.fc img{width:26px;height:20px;object-fit:cover;border-radius:4px}
+.note-dark{color:var(--paper-soft);font-size:14px}
+/* Little Explorer: bigger everything */
+#app.little .panel h2{font-size:42px}
+#app.little .fact{font-size:21px}
+#app.little .btn{font-size:22px;padding:14px 22px 12px}
+#app.little .opt{padding:12px}
+#app.little .gtile b{font-size:21px}
+#app.little .modes button{font-size:17px}
+#app.little .modes button .mi{font-size:32px}
+
+/* coins */
+.coin-pop{position:absolute;z-index:40;top:62px;left:max(28px,env(safe-area-inset-left,0px));padding:6px 14px;border-radius:999px;background:var(--leaf);color:#06321b;font-family:var(--font-display);font-weight:700;font-size:20px;box-shadow:var(--shadow);pointer-events:none;animation:coinpop 1.4s ease-out forwards}
+@keyframes coinpop{0%{transform:translateY(10px) scale(.7);opacity:0}20%{transform:none;opacity:1}75%{opacity:1}100%{transform:translateY(-24px);opacity:0}}
+.btn.big{font-size:22px;padding:14px 24px 12px}
+/* missions */
+.story{text-align:center}
+.story-art{position:relative;height:110px;font-family:var(--emoji);font-size:64px;line-height:110px}
+.story-art .wind{font-size:40px;position:absolute;left:58%;top:4px;animation:blow 1.6s ease-in-out infinite}
+.story-art .fly{position:absolute;font-size:28px;left:62%;top:30px;animation:flyaway 2.4s ease-in infinite}
+.story-art .f2{animation-delay:.8s;top:10px}.story-art .f3{animation-delay:1.6s;top:54px}
+@keyframes blow{50%{transform:translateX(10px)}}
+@keyframes flyaway{0%{transform:none;opacity:1}100%{transform:translate(120px,-50px) rotate(220deg);opacity:0}}
+.bar3{height:12px;border-radius:99px;background:var(--paper-2);overflow:hidden;margin-top:8px}
+.bar3 i{display:block;height:100%;background:linear-gradient(90deg,var(--sun),var(--leaf));border-radius:99px}
+.album{display:grid;gap:12px;margin-top:16px}
+.chap .lbl{margin:0 0 6px}
+.pc-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.pc-slot{aspect-ratio:4/3;border-radius:10px;border:2px dashed var(--paper-2);background:transparent;display:grid;place-items:center;position:relative;padding:0;overflow:hidden;color:var(--paper-soft)}
+.pc-slot .q{font-family:var(--font-display);font-size:20px;font-weight:700}
+.pc-slot.got{border:3px solid #fff;box-shadow:0 2px 8px rgba(39,34,67,.25);background:#fff}
+.pc-slot.got img{width:100%;height:100%;object-fit:cover}
+.pc-slot.got .fr{position:absolute;right:-2px;bottom:-4px;font-family:var(--emoji);font-size:20px}
+.pc-slot.next{border:3px solid var(--sun);background:#fff3cf;animation:pulse2 1s ease-in-out infinite alternate}
+.pc-slot.next .q{font-family:var(--emoji);font-size:26px}
+@keyframes pulse2{to{transform:scale(1.08)}}
+.friend{display:flex;align-items:flex-end;gap:12px;margin-top:6px}
+.fr-emoji{font-family:var(--emoji);font-size:84px;line-height:1;animation:hop .7s ease-in-out 2}
+.talk{position:relative;background:var(--paper-2);border-radius:18px 18px 18px 4px;padding:12px 14px;font-weight:700;font-size:17px;line-height:1.4}
+.postcard{position:relative;margin-top:6px;background:#fff;border-radius:14px;padding:16px 16px 14px;box-shadow:0 6px 18px rgba(39,34,67,.22);transform:rotate(-1.5deg);border:6px solid #fff;outline:2px dashed #e7d8b8;outline-offset:-10px;animation:thunk .5s cubic-bezier(.3,1.6,.5,1)}
+.pc-stamp{position:absolute;top:10px;right:10px;width:54px;aspect-ratio:4/3;object-fit:cover;border:3px dotted #c9b48a;padding:2px;background:#fff;transform:rotate(6deg)}
+.pc-pic{display:flex;flex-direction:column;gap:2px;font-family:var(--emoji);font-size:24px}
+.pc-pic .big{font-size:56px;line-height:1.1}
+.pc-greet{font-family:var(--font-display);font-weight:700;font-size:24px;margin:8px 0 2px;color:#c2410c}
+.pc-note{margin:0;font-size:16px;line-height:1.4}
+.pc-sign{margin:8px 0 0;font-weight:700;color:var(--paper-soft)}
+/* rescue */
+#rescue{display:grid;place-items:center;z-index:24;background:rgba(7,10,34,.82)}
+#rescue[hidden]{display:none!important}
+.rs-card{background:var(--paper);color:var(--paper-ink);border-radius:28px;padding:20px;width:min(760px,100%);box-shadow:var(--shadow)}
+.rs-head{display:flex;align-items:flex-start;gap:12px;justify-content:space-between}
+.rs-head h2{font-family:var(--font-display);font-weight:700;font-size:28px;margin:2px 0 0;line-height:1.1}
+.rs-coins{font-family:var(--font-display);font-weight:700;font-size:22px;background:var(--paper-2);border-radius:999px;padding:4px 14px;white-space:nowrap}
+.rs-grid{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:6px;margin:14px auto 0;padding:10px;border-radius:20px;background:var(--ground);
+  width:min(100%, calc((100vh - 290px) * var(--cols) / var(--rows)));box-sizing:border-box}
+#rescue .rs-card{max-height:100%;overflow:auto}
+.cell{aspect-ratio:1;border:0;border-radius:14px;background:transparent;display:grid;place-items:center;font-family:var(--emoji);font-size:clamp(20px,5vw,40px);padding:0;position:relative}
+.cell.block{cursor:default}
+.cell.block .thing{opacity:.9}
+.cell.stone{background:radial-gradient(circle at 45% 40%,#fffaf0 0 30%,#e4d3b2 70%);box-shadow:inset 0 -5px 0 rgba(120,95,60,.25),0 3px 0 rgba(0,0,0,.12);border-radius:50%}
+.cell.stone:hover{outline:3px solid rgba(255,255,255,.8)}
+.cell.home{background:radial-gradient(circle,#fff3cf 0 40%,#ffc93c 100%)}
+.cell.near{box-shadow:0 0 0 4px rgba(63,196,122,.75),inset 0 -5px 0 rgba(120,95,60,.25)}
+.cell.hint{animation:pulse .6s ease-in-out infinite alternate;box-shadow:0 0 0 5px var(--sun),0 0 20px var(--sun)}
+.cell .me{animation:hopin .35s ease-out}
+.cell .me.hug{position:absolute;font-size:.6em;right:6%;bottom:4%}
+.cell .coin{font-size:.75em}
+@keyframes hopin{0%{transform:translateY(-40%) scale(.8)}60%{transform:translateY(5%)}100%{transform:none}}
+.rs-tip{margin:12px 0 0}
+/* treehouse */
+.home-wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.home-top{display:flex;align-items:center;gap:12px}
+.home-top h1{font-family:var(--font-display);font-weight:700;font-size:clamp(26px,5vw,40px);margin:0;flex:1}
+.home-top .close{position:static;background:rgba(255,255,255,.15);color:#fff}
+.coins-big{font-family:var(--font-display);font-weight:700;font-size:24px;background:var(--paper);color:var(--paper-ink);border-radius:999px;padding:4px 16px}
+.room{position:relative;aspect-ratio:16/9;max-width:100%;border-radius:24px;overflow:hidden;--deco:clamp(30px,6.5vw,66px);
+  background:repeating-linear-gradient(90deg,#c98d54 0 46px,#b97c45 46px 50px);box-shadow:var(--shadow);touch-action:none}
+.room .window{position:absolute;left:6%;top:9%;width:24%;aspect-ratio:1.3;border-radius:14px;border:8px solid #7a4b24;background:linear-gradient(#7fd3ff,#c8f0ff 70%,#9be38a 70%)}
+.room .floor{position:absolute;left:0;right:0;bottom:0;height:30%;background:repeating-linear-gradient(90deg,#8a5a31 0 80px,#7c4f2a 80px 84px);border-top:6px solid #6a4021}
+.board-wall{position:absolute;right:5%;top:8%;width:34%;background:#d9a066;border:8px solid #8a5a31;border-radius:10px;padding:6px 8px;box-shadow:0 4px 10px rgba(0,0,0,.25)}
+.board-wall p{margin:0 0 4px;font-family:var(--font-display);font-weight:700;font-size:clamp(11px,1.6vw,16px);color:#3d2410}
+.pins{display:flex;flex-wrap:wrap;gap:4px}
+.pins img{width:clamp(18px,3.4vw,34px);aspect-ratio:4/3;object-fit:cover;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.pins span{font-family:var(--emoji);font-size:20px;opacity:.6}
+.room-bao{position:absolute;left:32%;bottom:4%;width:22%;border:0;background:none;padding:0;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35))}
+.room-bao svg{width:100%;height:auto;display:block}
+.room-bao.hop{animation:hop .5s ease-in-out 2}
+.deco{position:absolute;transform:translate(-50%,-50%);border:0;background:none;padding:2px;font-family:var(--emoji);font-size:calc(var(--deco) * var(--s,1));line-height:1;cursor:grab;touch-action:none;filter:drop-shadow(0 4px 4px rgba(0,0,0,.3))}
+.deco.sel{outline:3px dashed var(--sun);outline-offset:4px;border-radius:12px}
+.deco-tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{border:0;border-radius:999px;padding:10px 18px;font-family:var(--font-display);font-weight:700;font-size:18px;background:rgba(255,255,255,.12);color:var(--ink)}
+.tabs button[aria-selected="true"]{background:var(--sun);color:var(--paper-ink)}
+.tray{background:var(--paper);color:var(--paper-ink);border-radius:24px;padding:16px 18px;box-shadow:var(--shadow);text-align:left}
+.tray .lbl{margin:12px 0 6px}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.item{border:3px solid transparent;border-radius:18px;background:var(--paper-2);color:var(--paper-ink);padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:13px;line-height:1.2;min-width:0}
+.item b{font-size:14px}
+.item small{color:var(--paper-soft);font-weight:700}
+.item .ie{font-family:var(--emoji);font-size:42px;line-height:1.1}
+.item svg{width:76px;height:76px}
+.item[aria-pressed="true"]{border-color:var(--leaf);background:#dff6e8}
+.item:disabled{opacity:.55;cursor:default}
+.item.outfit:disabled svg{filter:grayscale(.8)}
+.shop-item .art{display:grid;place-items:center;min-height:80px}
+.shop-item .buy{font-size:16px;padding:6px 14px 4px}
+
 #confetti{position:absolute;inset:0;z-index:30;pointer-events:none}
 #loading{position:absolute;inset:0;z-index:40;display:grid;place-items:center;background:var(--space);text-align:center}
 #loading .panda{width:120px;height:120px;margin:0 auto;animation:hop 1s ease-in-out infinite}
@@ -190,6 +370,23 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
   .panel .row{margin-top:12px}
   .panel .btn{padding:10px 16px 8px;font-size:18px}
   .opts{gap:8px;margin-top:12px}
+  .cols2{grid-template-columns:1fr}
+  .modes button{padding:6px 2px 4px;font-size:11px}
+  .modes button .mi{font-size:22px}
+  .pc-row{gap:5px}
+  .rs-card{padding:14px}
+  .rs-head h2{font-size:22px}
+  .rs-grid{gap:4px;padding:6px}
+  .room{aspect-ratio:4/3}
+  .room-bao{width:30%;left:28%}
+  .board-wall{width:44%}
+  .items{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+  .fr-emoji{font-size:60px}
+  .pbar{grid-template-columns:96px 1fr 54px}
+  #app.little .panel h2{font-size:32px}
+  #app.little .btn{font-size:19px;padding:11px 16px 9px}
+  #app.little .modes button{font-size:12px}
+  #app.little .modes button .mi{font-size:24px}
   .clue{font-size:48px}
   .emojis{font-size:34px}
   .emojis span{width:56px;height:56px}
@@ -219,21 +416,33 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
   <aside id="panel" class="panel" hidden></aside>
 
   <nav class="modes" id="modes" aria-label="Game modes">
-    <button type="button" data-mode="explore" aria-pressed="true"><span class="mi">🔍</span>Explore</button>
-    <button type="button" data-mode="find" aria-pressed="false"><span class="mi">🎯</span>Find it!</button>
-    <button type="button" data-mode="quiz" aria-pressed="false"><span class="mi">🚩</span>Quiz</button>
+    <button type="button" data-mode="missions" aria-pressed="true"><span class="mi">📮</span>Missions</button>
+    <button type="button" data-mode="explore" aria-pressed="false"><span class="mi">🔍</span>Explore</button>
+    <button type="button" data-mode="games" aria-pressed="false"><span class="mi">🎮</span>Games</button>
+    <button type="button" data-mode="home" aria-pressed="false"><span class="mi">🏠</span>Treehouse</button>
     <button type="button" data-mode="passport" aria-pressed="false"><span class="mi">📘</span>Passport</button>
   </nav>
 
   <canvas id="confetti"></canvas>
   <div id="passport" class="overlay" hidden></div>
   <div id="players" class="overlay" hidden></div>
+  <div id="parent" class="overlay" hidden></div>
+  <div id="home" class="overlay" hidden></div>
+  <div id="rescue" class="overlay" hidden></div>
+  <div id="award" hidden></div>
   <div id="loading"><div><div class="panda" id="baoLoad"></div><p id="loadMsg">Bao is spinning the globe…</p></div></div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/globe.gl@2.46.2/dist/globe.gl.min.js"></script>
+<script>
+/* If the globe libraries never arrive (a slow or blocked connection), say so instead of spinning forever. */
+setTimeout(function(){
+  var l=document.getElementById('loading'), m=document.getElementById('loadMsg');
+  if(l && !l.hidden && m && /spinning/.test(m.textContent)) m.textContent = 'The globe is taking a long time to load. Check the internet connection, then press Ctrl+F5 to try again.';
+}, 25000);
+</script>
+<script src="lib/d3.min.js"></script>
+<script src="lib/topojson.min.js"></script>
+<script src="lib/globe.gl.min.js"></script>
 <script>
 "use strict";
 /* ================= Country data =================
@@ -491,6 +700,146 @@ RAW.trim().split('\n').forEach(line=>{
 const REAL = COUNTRIES.filter(c=>!c.place);
 const CLUES = CLUE_RAW.trim().split('\n').map(l=>{const [iso,emoji,q,x]=l.split('|');return {iso,emoji,q,x:(x||'').split(',').filter(Boolean)}}).filter(c=>BY[c.iso]);
 
+/* Little Explorer: the famous, big countries a 4-year-old meets first */
+const LITTLE = ['US','CA','MX','BR','AR','PE','GB','FR','DE','IT','ES','RU','CN','IN','JP','AU','NZ','EG','ZA','KE'];
+/* Animal safari: emoji | name | countries where it lives in the wild | 1 = in Little Explorer */
+const ANIMAL_RAW = `
+🦘|Kangaroos|AU|1
+🐨|Koalas|AU|1
+🐼|Giant pandas|CN|1
+🐻‍❄️|Polar bears|CA,RU,US,NO,GL|1
+🐧|Penguins|AQ,AR,CL,ZA,NZ,AU,EC|1
+🦁|Lions|KE,TZ,ZA,BW,NA,ZM,ZW,IN|1
+🐅|Tigers|IN,BD,NP,BT,RU,ID,MY,TH|1
+🦒|Giraffes|KE,TZ,ZA,NA,BW,NE,UG|1
+🐘|Elephants|IN,TH,LK,KE,TZ,BW,ZA,ZW,ZM,NA,LA,MM,KH,ID,MY|1
+🦙|Llamas|PE,BO,AR,CL,EC|1
+🦥|Sloths|BR,CR,PA,CO,EC,PE|1
+🐪|Camels|SA,EG,MA,MN,SO,SD,DZ,LY,TD,ML,MR,NE,OM,AE,QA,KW,JO,KZ,TM|1
+🐒|Lemurs|MG|0
+🦧|Orangutans|ID,MY|0
+🦎|Komodo dragons|ID|0
+🦓|Zebras|KE,TZ,ZA,BW,NA,ZM,ZW,ET|0
+🦍|Gorillas|RW,UG,CD,CM,GA,CG,CF,GQ,NG|0
+🦌|Reindeer|FI,NO,SE,RU,CA,US|0
+🦬|Bison|US,CA,PL,BY|0
+🦅|Bald eagles|US,CA|0
+🐢|Giant tortoises|EC,SC|0
+🦜|Macaws|BR,CO,PE,VE,EC,BO,CR,PA|0
+🐦|Kiwi birds|NZ|0
+🦛|Hippos|KE,TZ,UG,ZM,ZW,BW,ZA,MZ,CD,GW|0
+`;
+const ANIMALS = ANIMAL_RAW.trim().split('\n').map(l=>{const [emoji,name,isos,little]=l.split('|');return {emoji,name,isos:isos.split(',').filter(i=>BY[i]),little:little==='1'}});
+/* The seven continents (the special places belong to one too) */
+const PLACE_CONT = {GL:'NA', AQ:'An', TW:'As', XK:'Eu'};
+const geoCont = c => c.place ? PLACE_CONT[c.iso] : c.cont;
+const CONT7 = {
+  Af:{name:'Africa',c:'#ffb44c',lat:4,lng:20}, As:{name:'Asia',c:'#ff8fb1',lat:38,lng:92}, Eu:{name:'Europe',c:'#8fb8ff',lat:52,lng:16},
+  NA:{name:'North America',c:'#5fd394',lat:45,lng:-100}, SA:{name:'South America',c:'#c9a0ff',lat:-15,lng:-60},
+  Oc:{name:'Oceania',c:'#4fd8d0',lat:-24,lng:140}, An:{name:'Antarctica',c:'#eef3ff',lat:-78,lng:20}
+};
+const CONT7_ORDER = ['Af','As','Eu','NA','SA','Oc','An'];
+const GAMES = [
+  {id:'find',icon:'🎯',name:'Find it!',desc:'Find the country Bao asks for'},
+  {id:'quiz',icon:'🚩',name:'Flag Quiz',desc:'Pick the right flag'},
+  {id:'safari',icon:'🦁',name:'Animal Safari',desc:'Find where animals live'},
+  {id:'continents',icon:'🗺️',name:'Continents',desc:'Discover the 7 continents'},
+  {id:'race',icon:'🏁',name:'Take Turns',desc:'Race each other at Find it!'}
+];
+const GAME_IDS = GAMES.map(g=>g.id);
+const MILESTONES = [
+  {id:'s1',n:1,icon:'🌱',name:'First stamp'},{id:'s10',n:10,icon:'🥉',name:'10 stamps'},{id:'s25',n:25,icon:'🥈',name:'25 stamps'},
+  {id:'s50',n:50,icon:'🥇',name:'50 stamps'},{id:'s100',n:100,icon:'🏅',name:'100 stamps'},{id:'s195',n:195,icon:'🌍',name:'The whole world!'}
+];
+const CONT_TROPHIES = CONT_ORDER.map(k=>({id:'c-'+k,icon:'🏆',name:'All of '+CONT[k].name,cont:k}));
+const SPECIAL_TROPHIES = [{id:'q5',icon:'🧠',name:'Perfect quiz'},{id:'cont7',icon:'🗺️',name:'Continent champion'},{id:'race',icon:'🏁',name:'Race winner'}];
+const ALL_TROPHIES = [...MILESTONES, ...CONT_TROPHIES, ...SPECIAL_TROPHIES];
+const HATS = [
+  {id:'safari',name:'Explorer hat',need:null},{id:'cap',name:'Sporty cap',need:'s10',n:10},
+  {id:'flowers',name:'Flower crown',need:'s25',n:25},{id:'crown',name:'Golden crown',need:'s50',n:50}
+];
+
+/* ================= Story: Bao's Lost Postcards =================
+   iso | friend | baby | friend's name | animal | baby word */
+const MISSION_RAW = `
+CN|🐼|🐼|Mei|panda|cub
+IN|🐘|🐘|Raja|elephant|calf
+JP|🦊|🦊|Kiko|fox|kit
+ID|🦧|🦧|Ori|orangutan|baby
+MN|🐎|🐎|Tula|horse|foal
+EG|🐪|🐪|Cleo|camel|calf
+KE|🦓|🦓|Zuri|zebra|foal
+TZ|🦒|🦒|Twiga|giraffe|calf
+MG|🐒|🐒|Lulu|lemur|baby
+ZA|🐧|🐧|Penny|penguin|chick
+FR|🐓|🐤|Coco|rooster|chick
+GB|🦔|🦔|Hazel|hedgehog|hoglet
+NL|🦆|🐥|Daan|duck|duckling
+NO|🦌|🦌|Rune|reindeer|calf
+IT|🐺|🐺|Lupa|wolf|cub
+CA|🦫|🦫|Maple|beaver|kit
+US|🦬|🦬|Buster|bison|calf
+MX|🦋|🐛|Mariposa|butterfly|caterpillar
+CR|🦥|🦥|Pura|sloth|baby
+CU|🐢|🐢|Tito|turtle|hatchling
+BR|🦜|🐣|Kiki|parrot|chick
+PE|🦙|🦙|Paco|llama|cria
+AR|🐴|🐴|Tango|horse|foal
+EC|🐢|🐢|Galo|giant tortoise|hatchling
+CO|🐸|🐸|Lima|frog|froglet
+AU|🦘|🦘|Kip|kangaroo|joey
+NZ|🐦|🐣|Kora|kiwi bird|chick
+FJ|🐢|🐢|Mana|sea turtle|hatchling
+PG|🦜|🐣|Pina|bird of paradise|chick
+AQ|🐧|🐧|Pip|emperor penguin|chick
+`;
+const MISSIONS = MISSION_RAW.trim().split('\n').map((l,i)=>{ const [iso,friend,baby,name,animal,babyWord]=l.split('|'); return {n:i+1,iso,friend,baby,name,animal,babyWord,chapter:Math.floor(i/5)}; }).filter(m=>BY[m.iso]);
+const CHAPTERS = [
+  {name:'Asia', line:'The wind blew my first postcards all the way to Asia!'},
+  {name:'Africa', line:'Some postcards flew over the sea to Africa!'},
+  {name:'Europe', line:'Whoosh! These postcards landed in Europe!'},
+  {name:'North America', line:'The wind carried more postcards across the ocean to North America!'},
+  {name:'South America', line:'Look! Postcards are fluttering down in South America!'},
+  {name:'Oceania and Antarctica', line:'The last postcards blew far, far south. Let\'s go!'}
+];
+const STORY_INTRO = 'Oh no! Last night a big, whooshy wind blew through my treehouse, and all my postcards flew out of the window! They landed all over the world. Will you help me find them? Each postcard is with an animal friend. Let\'s go!';
+const STORY_END = 'You found all thirty postcards! My postcard wall is full again. Thank you! You are the best explorer in the whole wide world!';
+/* the ground in each rescue: tile colour and things in the way */
+const BIOME = {
+  Af:{ground:'#f1d58e',things:['🌵','🪨','🌾']}, As:{ground:'#a9db8c',things:['🌸','🌳','🪨']}, Eu:{ground:'#b5e08f',things:['🌳','🌷','🪨']},
+  NA:{ground:'#9fd38a',things:['🌲','🪨','🌻']}, SA:{ground:'#8fd58c',things:['🌴','🌿','🌺']}, Oc:{ground:'#f3e1a6',things:['🌴','🐚','🌺']},
+  An:{ground:'#e6f1ff',things:['🧊','❄️','🏔️']}
+};
+
+/* ================= Bao's shop ================= */
+const OUTFIT_ITEMS = [
+  {id:'safari',slot:'head',name:'Explorer hat',free:true},
+  {id:'cap',slot:'head',name:'Sporty cap',need:'s10',n:10},
+  {id:'flowers',slot:'head',name:'Flower crown',need:'s25',n:25},
+  {id:'crown',slot:'head',name:'Golden crown',need:'s50',n:50},
+  {id:'party',slot:'head',name:'Party hat',price:15},
+  {id:'beanie',slot:'head',name:'Cosy beanie',price:20},
+  {id:'wizard',slot:'head',name:'Wizard hat',price:40},
+  {id:'shades',slot:'eyes',name:'Cool sunglasses',price:15},
+  {id:'stars',slot:'eyes',name:'Star glasses',price:25},
+  {id:'hearts',slot:'eyes',name:'Heart glasses',price:25},
+  {id:'scarf',slot:'neck',name:'Cosy scarf',price:10},
+  {id:'bowtie',slot:'neck',name:'Bow tie',price:10},
+  {id:'medal',slot:'neck',name:'Gold medal',price:30},
+  {id:'backpack',slot:'back',name:'Explorer backpack',price:20},
+  {id:'cape',slot:'back',name:'Super cape',price:35},
+  {id:'wings',slot:'back',name:'Butterfly wings',price:45}
+];
+const SLOTS = [['head','Hats'],['eyes','Glasses'],['neck','Neck'],['back','Back']];
+const HOME_ITEMS = [
+  {id:'bamboo',e:'🎋',name:'Bamboo snack',price:4},{id:'plant',e:'🪴',name:'Plant',price:5},{id:'balloons',e:'🎈',name:'Balloons',price:6},
+  {id:'books',e:'📚',name:'Books',price:6},{id:'teddy',e:'🧸',name:'Teddy bear',price:8},{id:'chair',e:'🪑',name:'Chair',price:8},
+  {id:'lantern',e:'🏮',name:'Lantern',price:10},{id:'globe',e:'🌍',name:'Little globe',price:10},{id:'kite',e:'🪁',name:'Kite',price:12},
+  {id:'clock',e:'🕰️',name:'Clock',price:12},{id:'guitar',e:'🎸',name:'Guitar',price:15},{id:'fish',e:'🐠',name:'Fish friend',price:15},
+  {id:'rainbow',e:'🌈',name:'Rainbow',price:18},{id:'sofa',e:'🛋️',name:'Sofa',price:20},{id:'telescope',e:'🔭',name:'Telescope',price:20},
+  {id:'rocket',e:'🚀',name:'Toy rocket',price:22},{id:'bed',e:'🛏️',name:'Cosy bed',price:25},{id:'piano',e:'🎹',name:'Piano',price:30}
+];
+
 /* ================= helpers ================= */
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -505,15 +854,54 @@ function flagSrc(iso){
   const src = svg ? 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg) : 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 3"><rect width="4" height="3" fill="#e9e4f5"/></svg>');
   return flagCache[iso]=src;
 }
-const PANDA_SVG = `<svg viewBox="0 0 120 124" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+const HAT_SVG = {
+  safari:`<path d="M22 40 Q60 2 98 40 Q96 28 60 22 Q24 28 22 40Z" fill="#e8b45a"/>
+  <path d="M14 42 Q60 30 106 42 Q104 48 60 40 Q16 48 14 42Z" fill="#c98f3a"/>
+  <rect x="50" y="20" width="20" height="6" rx="3" fill="#3fc47a"/>`,
+  cap:`<path d="M24 40 Q26 8 60 8 Q94 8 96 40 Q60 30 24 40Z" fill="#3b82f6"/>
+  <path d="M62 36 Q92 30 114 42 Q100 50 66 44Z" fill="#1d4ed8"/>
+  <path d="M60 8 L60 36" stroke="#93c5fd" stroke-width="3"/><circle cx="60" cy="8" r="5" fill="#fff"/>`,
+  flowers:`<path d="M24 36 Q60 14 96 36" stroke="#3fc47a" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="28" cy="34" r="7" fill="#ff8fb1"/><circle cx="41" cy="26" r="7" fill="#ffc93c"/><circle cx="54" cy="22" r="7" fill="#c9a0ff"/>
+  <circle cx="67" cy="22" r="7" fill="#ff8fb1"/><circle cx="80" cy="26" r="7" fill="#ffc93c"/><circle cx="92" cy="34" r="7" fill="#c9a0ff"/>
+  <circle cx="28" cy="34" r="2.5" fill="#fff"/><circle cx="41" cy="26" r="2.5" fill="#fff"/><circle cx="54" cy="22" r="2.5" fill="#fff"/>
+  <circle cx="67" cy="22" r="2.5" fill="#fff"/><circle cx="80" cy="26" r="2.5" fill="#fff"/><circle cx="92" cy="34" r="2.5" fill="#fff"/>`,
+  crown:`<path d="M32 36 L34 8 L47 22 L60 2 L73 22 L86 8 L88 36Z" fill="#ffc93c" stroke="#c98f3a" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="60" cy="24" r="4.5" fill="#ff6f91"/><circle cx="44" cy="29" r="3.2" fill="#6cc7ff"/><circle cx="76" cy="29" r="3.2" fill="#6cc7ff"/>`,
+  party:`<path d="M42 30 L60 2 L78 30Z" fill="#ff6f91"/><path d="M48 21 L72 21 M53 13 L67 13" stroke="#ffc93c" stroke-width="3.5"/><circle cx="60" cy="4" r="5.5" fill="#6cc7ff"/>`,
+  beanie:`<path d="M21 42 Q22 8 60 8 Q98 8 99 42Z" fill="#4fd8d0"/><rect x="18" y="34" width="84" height="11" rx="5.5" fill="#21a89f"/><circle cx="60" cy="8" r="8" fill="#fff"/>`,
+  wizard:`<path d="M32 36 L60 0 L88 36Z" fill="#5b3fd6"/><path d="M16 38 Q60 26 104 38 Q60 48 16 38Z" fill="#4527a0"/>
+  <path d="M55 18 l1.5 3.5 3.5 .5 -2.6 2.4 .7 3.6 -3.1 -1.8 -3.1 1.8 .7 -3.6 -2.6 -2.4 3.5 -.5Z" fill="#ffc93c"/><circle cx="70" cy="28" r="2.2" fill="#ffc93c"/><circle cx="50" cy="31" r="1.8" fill="#ffc93c"/>`
+};
+const star5 = (cx,cy,r) => { let d=''; for(let i=0;i<10;i++){ const a=Math.PI/5*i-Math.PI/2, rr=i%2?r*.45:r; d+=(i?'L':'M')+(cx+rr*Math.cos(a)).toFixed(1)+' '+(cy+rr*Math.sin(a)).toFixed(1); } return d+'Z'; };
+const heart = (cx,cy,s) => `M${cx} ${cy+s*.9} C${cx-s*1.6} ${cy-s*.1} ${cx-s*.9} ${cy-s*1.3} ${cx} ${cy-s*.45} C${cx+s*.9} ${cy-s*1.3} ${cx+s*1.6} ${cy-s*.1} ${cx} ${cy+s*.9}Z`;
+const OUTFIT_SVG = {
+  back:{
+    backpack:`<rect x="76" y="76" width="30" height="36" rx="9" fill="#e8743b"/><rect x="80" y="84" width="22" height="11" rx="4" fill="#c85a25"/>`,
+    cape:`<path d="M28 84 Q8 118 18 124 L102 124 Q112 118 92 84Z" fill="#ff4f6d"/><path d="M34 86 Q22 112 28 122" stroke="#d93355" stroke-width="3" fill="none"/>`,
+    wings:`<ellipse cx="20" cy="80" rx="18" ry="24" transform="rotate(-20 20 80)" fill="#c9a0ff" opacity=".92"/><ellipse cx="100" cy="80" rx="18" ry="24" transform="rotate(20 100 80)" fill="#c9a0ff" opacity=".92"/>
+      <ellipse cx="22" cy="106" rx="12" ry="13" fill="#ffb3d9"/><ellipse cx="98" cy="106" rx="12" ry="13" fill="#ffb3d9"/><circle cx="20" cy="78" r="5" fill="#fff" opacity=".6"/><circle cx="100" cy="78" r="5" fill="#fff" opacity=".6"/>`
+  },
+  neck:{
+    scarf:`<path d="M28 86 Q60 104 92 86 L94 96 Q60 114 26 96Z" fill="#e53935"/><rect x="70" y="98" width="11" height="22" rx="4" fill="#c62828"/><path d="M36 92 L40 100 M50 96 L52 104 M66 96 L64 104 M82 92 L78 100" stroke="#ff8a80" stroke-width="2.5"/>`,
+    bowtie:`<path d="M60 97 L44 88 L44 106Z M60 97 L76 88 L76 106Z" fill="#7c4dff"/><circle cx="60" cy="97" r="5" fill="#5a2fd6"/>`,
+    medal:`<path d="M46 86 L60 104 L74 86" stroke="#3b82f6" stroke-width="5" fill="none"/><circle cx="60" cy="109" r="9" fill="#ffc93c" stroke="#c98f3a" stroke-width="2"/><path d="${star5(60,109,5.5)}" fill="#fff4c2"/>`
+  },
+  eyes:{
+    shades:`<rect x="27" y="49" width="30" height="17" rx="8" fill="#14122a"/><rect x="63" y="49" width="30" height="17" rx="8" fill="#14122a"/><rect x="55" y="54" width="10" height="3.5" fill="#14122a"/>
+      <rect x="32" y="53" width="10" height="3" rx="1.5" fill="#7b8cff" opacity=".8"/><rect x="68" y="53" width="10" height="3" rx="1.5" fill="#7b8cff" opacity=".8"/>`,
+    stars:`<path d="${star5(42,58,14)}" fill="#ffc93c" stroke="#e0a800" stroke-width="2"/><path d="${star5(78,58,14)}" fill="#ffc93c" stroke="#e0a800" stroke-width="2"/><rect x="54" y="56" width="12" height="3" fill="#e0a800"/>`,
+    hearts:`<path d="${heart(42,58,10)}" fill="#ff5d8f" stroke="#e23d73" stroke-width="2"/><path d="${heart(78,58,10)}" fill="#ff5d8f" stroke="#e23d73" stroke-width="2"/><rect x="54" y="56" width="12" height="3" fill="#e23d73"/>`
+  }
+};
+const pandaSVG = (look) => { const o = typeof look==='string' ? {head:look} : (look||{}); return `<svg viewBox="0 0 120 124" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  ${OUTFIT_SVG.back[o.back]||''}
   <ellipse cx="60" cy="112" rx="34" ry="12" fill="#1d1b2e"/>
   <ellipse cx="60" cy="96" rx="32" ry="24" fill="#fdfcff"/>
   <ellipse cx="34" cy="100" rx="11" ry="14" fill="#1d1b2e"/><ellipse cx="86" cy="100" rx="11" ry="14" fill="#1d1b2e"/>
   <circle cx="26" cy="26" r="15" fill="#1d1b2e"/><circle cx="94" cy="26" r="15" fill="#1d1b2e"/>
   <circle cx="60" cy="56" r="40" fill="#fdfcff"/>
-  <path d="M22 40 Q60 2 98 40 Q96 28 60 22 Q24 28 22 40Z" fill="#e8b45a"/>
-  <path d="M14 42 Q60 30 106 42 Q104 48 60 40 Q16 48 14 42Z" fill="#c98f3a"/>
-  <rect x="50" y="20" width="20" height="6" rx="3" fill="#3fc47a"/>
+  ${HAT_SVG[o.head] || HAT_SVG.safari}
   <ellipse cx="42" cy="58" rx="12" ry="15" transform="rotate(-25 42 58)" fill="#1d1b2e"/>
   <ellipse cx="78" cy="58" rx="12" ry="15" transform="rotate(25 78 58)" fill="#1d1b2e"/>
   <circle cx="44" cy="57" r="5.5" fill="#fff"/><circle cx="76" cy="57" r="5.5" fill="#fff"/>
@@ -522,27 +910,58 @@ const PANDA_SVG = `<svg viewBox="0 0 120 124" xmlns="http://www.w3.org/2000/svg"
   <ellipse cx="60" cy="72" rx="6" ry="4" fill="#1d1b2e"/>
   <path d="M52 79 Q60 86 68 79" stroke="#1d1b2e" stroke-width="3" fill="none" stroke-linecap="round"/>
   <circle cx="32" cy="74" r="6" fill="#ff9db8" opacity=".7"/><circle cx="88" cy="74" r="6" fill="#ff9db8" opacity=".7"/>
-</svg>`;
+  ${OUTFIT_SVG.neck[o.neck]||''}${OUTFIT_SVG.eyes[o.eyes]||''}
+</svg>`; };
+const PANDA_SVG = pandaSVG('safari');
 $('#bao').innerHTML = PANDA_SVG; $('#baoLoad').innerHTML = PANDA_SVG;
 
 /* ================= sound & voice ================= */
 const Voice = { tts:null, blocked:false, muted:false };
-function browserSay(text){
+/* Bao's voice on this device: the most natural English voice the device has, picked once,
+   and remembered per device (voice lists differ from one computer to the next). */
+const VOICE_KEY='panda-world-voice', PACE_KEY='panda-world-pace';
+const PACES = { calm:{rate:.95,pitch:1.1,label:'Calm'}, normal:{rate:1.02,pitch:1.2,label:'Cheerful'}, bouncy:{rate:1.1,pitch:1.3,label:'Bouncy'} };
+let voicePref=null, pacePref='normal';
+try{ voicePref=localStorage.getItem(VOICE_KEY); pacePref=localStorage.getItem(PACE_KEY)||'normal'; }catch(e){}
+if(!PACES[pacePref]) pacePref='normal';
+function voiceScore(v){
+  const n = v.name; let s = 0;
+  if(/\bAna\b/i.test(n)) s += 70;                       // Edge's child voice: friendly and bright
+  if(/natural/i.test(n)) s += 50;                       // Edge neural voices
+  if(/google/i.test(n)) s += 40;                        // Chrome's online voices
+  if(/enhanced|premium|neural|siri/i.test(n)) s += 35;  // Apple's better voices
+  if(/jenny|aria|ava|emma|michelle|sonia|libby|maisie|samantha|allison|karen|moira|tessa|serena|nicky/i.test(n)) s += 15;
+  if(/zira|david|mark|hazel|george|fred|albert|bad news|whisper|zarvox|trinoids/i.test(n) && !/natural/i.test(n)) s -= 20;
+  if(/en[-_]US/i.test(v.lang)) s += 3; else if(/en[-_](GB|AU|IE|IN|NZ|CA)/i.test(v.lang)) s += 2;
+  return s;
+}
+function englishVoices(){
+  try{ return speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang) && (navigator.onLine || v.localService)).sort((a,b)=>voiceScore(b)-voiceScore(a)); }
+  catch(e){ return []; }
+}
+function pickVoice(){ const vs = englishVoices(); return vs.find(v=>v.name===voicePref) || vs[0] || null; }
+function browserSay(text, voiceOverride){
   try{
     if(!('speechSynthesis' in window)) return;
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    const vs = speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
-    const pref = vs.find(v=>/female|zira|samantha|aria|jenny|google us/i.test(v.name)) || vs[0];
-    if(pref) u.voice = pref;
-    u.rate = 0.92; u.pitch = 1.15;
-    speechSynthesis.speak(u);
+    const voice = voiceOverride || pickVoice(), pace = PACES[pacePref];
+    // short sentences sound livelier and avoid Chrome cutting long speech off
+    const parts = String(text).match(/[^.!?]+[.!?]*/g) || [String(text)];
+    parts.map(s=>s.trim()).filter(Boolean).forEach(s=>{
+      const u = new SpeechSynthesisUtterance(s);
+      if(voice){ u.voice = voice; u.lang = voice.lang; }
+      u.rate = pace.rate; u.pitch = /natural|google/i.test(voice ? voice.name : '') ? Math.min(pace.pitch, 1.15) : pace.pitch;
+      speechSynthesis.speak(u);
+    });
   }catch(e){}
 }
+try{ if('speechSynthesis' in window){ speechSynthesis.getVoices(); speechSynthesis.addEventListener('voiceschanged', ()=>{ if(!$('#parent').hidden) renderParent(); }); } }catch(e){}
+const CHEERS = ['Woohoo!','Hooray!','Yippee!','Amazing!','Super duper!','High five!','You did it!','Wow-wee!'];
+const cheer = () => pick(CHEERS);
 function say(text){
   if(Voice.muted || !text) return;
   if(Voice.tts && !Voice.blocked){
-    Voice.tts.speak(text,{voice:'airy',rate:0.95,language:'en'}).catch(e=>{
+    Voice.tts.speak(text,{voice:'glassy',rate:1.05,language:'en'}).catch(e=>{
       const c = e && e.code;
       if(c==='not_granted'){ Voice.blocked = true; }
       else if(c==='rate_limited'||c==='unavailable'||c==='upstream_error'){ browserSay(text); }
@@ -611,9 +1030,17 @@ const Store = { mode:'local', db:null, players:[], loaded:false, writing:{}, dir
 const LS_KEY = 'panda-world-players-v1';
 function defaultPlayers(){
   return [];
-
 }
-function normalize(p){ return {id:p.id,name:String(p.name||'Explorer').slice(0,24),avatar:p.avatar||'🐬',color:p.color||'#6cc7ff',stamps:Object.assign({},p.stamps||{}),stars:Number(p.stars)||0}; }
+const obj = o => (o && typeof o==='object' && !Array.isArray(o)) ? JSON.parse(JSON.stringify(o)) : {};
+function normalize(p){ return {id:p.id,name:String(p.name||'Explorer').slice(0,24),avatar:p.avatar||'🐬',color:p.color||'#6cc7ff',
+  stamps:obj(p.stamps),stars:Number(p.stars)||0,
+  level:['little','explorer','expert'].includes(p.level)?p.level:'explorer',
+  games:Array.isArray(p.games)?p.games.filter(g=>GAME_IDS.includes(g)):null,
+  trophies:obj(p.trophies), stats:obj(p.stats),
+  coins:Math.max(0,Number(p.coins)||0), owned:obj(p.owned), postcards:obj(p.postcards),
+  outfit:Object.assign({head:p.hat||'safari',eyes:null,neck:null,back:null}, obj(p.outfit)),
+  home:Array.isArray(p.home) ? p.home.filter(h=>h && HOME_ITEMS.some(i=>i.id===h.k)).map(h=>({k:h.k,x:Number(h.x)||50,y:Number(h.y)||70,s:Number(h.s)||1})) : [],
+  storySeen:!!p.storySeen}; }
 function useLocal(note){
   Store.mode='local'; Store.db=null;
   let list=null; try{ list = JSON.parse(localStorage.getItem(LS_KEY)||'null'); }catch(e){}
@@ -633,11 +1060,11 @@ async function initStore(){
   try{
     db.collection('players').onSnapshot(snap=>{
       if(!snap.metadata.fromCache){ settled=true; clearTimeout(timer); if(Store.note && Store.note.startsWith("Can't reach")) storeNote(''); }
-      const mine = curPlayer();
-      Store.players = snap.docs.map(d=>normalize(Object.assign({id:d.id}, d.data())));
-      if(mine && (Store.writing[mine.id]||Store.dirty[mine.id])){
-        const i = Store.players.findIndex(p=>p.id===mine.id); if(i>=0) Store.players[i]=mine;
-      }
+      const old = Store.players;
+      Store.players = snap.docs.map(d=>{
+        const mine = old.find(p=>p.id===d.id);
+        return (mine && (Store.writing[d.id]||Store.dirty[d.id])) ? mine : normalize(Object.assign({id:d.id}, d.data()));
+      });
       Store.loaded = true; renderPlayers(); refreshAll();
     }, err=>{ settled=true; clearTimeout(timer); useLocal('Saving on this device only for now.'); });
   }catch(e){ clearTimeout(timer); useLocal(); }
@@ -649,7 +1076,9 @@ async function savePlayer(p){
   try{
     do{
       Store.dirty[p.id]=false;
-      const body = {name:p.name,avatar:p.avatar,color:p.color,stamps:p.stamps,stars:p.stars};
+      const body = {name:p.name,avatar:p.avatar,color:p.color,stamps:p.stamps,stars:p.stars,level:p.level,trophies:p.trophies,stats:p.stats,
+                    coins:p.coins,owned:p.owned,postcards:p.postcards,outfit:p.outfit,home:p.home,storySeen:p.storySeen};
+      if(p.games) body.games = p.games;
       try{ await Store.db.doc('players/'+p.id).set(body); }
       catch(e){
         if(e && e.code==='unavailable'){ await sleep(600+Math.random()*800); await Store.db.doc('players/'+p.id).set(body); }
@@ -668,75 +1097,165 @@ async function removePlayer(id){
 }
 
 /* ================= game state ================= */
-const S = { playerId:null, mode:'explore', sel:null, hover:null, flash:null, hint:null, pulse:false, level:'easy', find:null, quiz:null, lastQ:null, lastFind:null };
+const S = { playerId:null, mode:'explore', sel:null, hover:null, flash:null, hint:null, hintSet:null, contHint:null, contFlash:null, pulse:false,
+            level:'easy', find:null, quiz:null, safari:null, cont:null, race:null, lastQ:null, lastFind:null, lastAnimal:null };
 const curPlayer = () => Store.players.find(p=>p.id===S.playerId) || null;
-function stamp(iso){
-  const p = curPlayer(); if(!p || BY[iso].place) return false;
-  if(p.stamps[iso]) return false;
-  p.stamps[iso] = Date.now(); savePlayer(p); updateWho(); updateBubbles(); return true;
+const playerById = id => Store.players.find(p=>p.id===id) || null;
+const stampCount = p => p ? REAL.filter(c=>p.stamps[c.iso]).length : 0;
+const hexA = (hex,a) => { const n=parseInt(hex.slice(1),16); return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`; };
+function itemOwned(p, id){
+  const it = OUTFIT_ITEMS.find(x=>x.id===id) || HOME_ITEMS.find(x=>x.id===id);
+  if(!it || !p) return false;
+  if(it.free) return true;
+  if(it.need) return !!p.trophies[it.need];
+  return !!p.owned[id];
 }
-function addStar(){ const p=curPlayer(); if(!p) return; p.stars=(p.stars||0)+1; savePlayer(p); updateWho(); }
+function lookOf(p){
+  if(!p) return {head:'safari'};
+  const o = {};
+  SLOTS.forEach(([slot])=>{ const id=p.outfit[slot]; if(id && itemOwned(p,id)) o[slot]=id; });
+  if(!o.head) o.head='safari';
+  return o;
+}
+function setBao(){ $('#bao').innerHTML = pandaSVG(lookOf(curPlayer())); }
+
+function stamp(iso, who){
+  const p = who || curPlayer(); if(!p || !BY[iso] || BY[iso].place) return false;
+  if(p.stamps[iso]) return false;
+  p.stamps[iso] = Date.now(); p.coins += 1; checkAwards(p); savePlayer(p); updateWho(); updateBubbles(); return true;
+}
+/* every win is a star and two bamboo coins */
+function addStar(who, coins){ const p=who||curPlayer(); if(!p) return; p.stars=(p.stars||0)+1; addCoins(p, coins==null?2:coins); }
+function addCoins(p, n){
+  if(!p || !n) return;
+  p.coins = (p.coins||0) + n; savePlayer(p); updateWho();
+  if(p.id!==S.playerId) return;
+  const t = document.createElement('div'); t.className='coin-pop'; t.textContent = '+'+n+' 🎋';
+  $('#app').appendChild(t); setTimeout(()=>t.remove(), 1400);
+  tone(1175,.08,'triangle',.07); tone(1568,.1,'triangle',.06,.07);
+}
+function record(p, iso, ok){
+  if(!p || !BY[iso] || BY[iso].place) return;
+  const s = Array.isArray(p.stats[iso]) ? p.stats[iso].slice() : [0,0];
+  if(ok) s[0]++; else s[1]++;
+  p.stats[iso] = s;
+}
 function updateWho(){
   const p = curPlayer(), w = $('#who');
   if(!p){ w.hidden=true; return; }
   w.hidden=false; w.style.setProperty('--pc',p.color);
   w.querySelector('.av').textContent=p.avatar; w.querySelector('.who-name').textContent=p.name;
-  w.querySelector('.stars').textContent = '⭐ '+(p.stars||0);
+  w.querySelector('.stars').textContent = '⭐ '+(p.stars||0)+'  🎋 '+(p.coins||0);
 }
+
+/* ================= trophies & hats ================= */
+function earnedNow(p){
+  const n = stampCount(p), ids = [];
+  MILESTONES.forEach(m=>{ if(n>=m.n) ids.push(m.id); });
+  CONT_TROPHIES.forEach(t=>{ if(REAL.filter(c=>c.cont===t.cont).every(c=>p.stamps[c.iso])) ids.push(t.id); });
+  return ids;
+}
+const awardQueue = [];
+function checkAwards(p, extra){
+  const fresh = earnedNow(p).concat(extra||[]).filter(id=>!p.trophies[id]);
+  if(!fresh.length) return;
+  fresh.forEach(id=>{ p.trophies[id]=Date.now(); });
+  fresh.forEach(id=>{
+    const t = ALL_TROPHIES.find(x=>x.id===id), hat = HATS.find(h=>h.need===id);
+    if(hat) p.outfit.head = hat.id;
+    awardQueue.push({p, t, hat});
+  });
+  savePlayer(p);
+  if(p.id===S.playerId) setBao();
+  setTimeout(showNextAward, 3800);
+}
+function showNextAward(){
+  const box = $('#award'); if(!box.hidden || !awardQueue.length) return;
+  if(!$('#rescue').hidden){ setTimeout(showNextAward, 2500); return; }   // never interrupt a rescue
+  const {p, t, hat} = awardQueue.shift();
+  const art = hat ? `<div class="ai-svg">${pandaSVG(Object.assign(lookOf(p),{head:hat.id}))}</div>` : `<div class="ai">${t.icon}</div>`;
+  const line = hat ? `Bao has a new ${hat.name}!` : '';
+  box.innerHTML = `<div class="award-card" role="dialog" aria-label="New trophy">
+      ${art}<p class="lbl">New trophy for ${esc(p.name)}</p><h2>${t.icon} ${esc(t.name)}</h2>
+      ${line ? `<p class="fact" style="margin:6px auto 0">${esc(line)}</p>` : ''}
+      <div class="row" style="justify-content:center"><button class="btn go" type="button" id="awardOk">Hooray! ➜</button></div></div>`;
+  box.hidden = false; celebrate();
+  say(`Wow, ${p.name}! You earned a new trophy: ${t.name}! ${line}`);
+  $('#awardOk').focus();
+}
+$('#award').addEventListener('click', e=>{
+  if(e.target.closest('#awardOk')){ $('#award').hidden=true; $('#award').innerHTML=''; setTimeout(showNextAward, 300); }
+});
 
 /* ================= globe ================= */
 let G = null, FEATURES = [], BUBBLES = [], bubbleEls = {};
 let RANKED = [];
-function levelPool(){
-  const n = S.level==='easy' ? 40 : S.level==='more' ? 100 : RANKED.length;
+const levelFor = p => !p ? 'easy' : p.level==='little' ? 'little' : p.level==='expert' ? 'all' : 'easy';
+function poolFor(level){
+  if(level==='little') return LITTLE.filter(i=>BY[i] && BY[i].hasShape);
+  const n = level==='easy' ? 40 : level==='more' ? 100 : RANKED.length;
   return RANKED.slice(0,n);
 }
+const levelPool = () => poolFor(S.level);
+const isLittle = () => S.level==='little';
+const hidesStamps = () => ['find','race','safari','continents'].includes(S.mode);
 function capColor(f){
   const iso = f.iso, c = iso && BY[iso];
   if(!c) return 'rgba(0,0,0,0)';
   if(S.flash && S.flash.iso===iso) return S.flash.good ? 'rgba(63,196,122,.85)' : 'rgba(255,111,145,.75)';
-  if(S.hint===iso) return S.pulse ? 'rgba(255,201,60,.9)' : 'rgba(255,201,60,.35)';
+  if(S.mode==='continents'){
+    const k = geoCont(c);
+    if(S.contFlash===k) return 'rgba(255,201,60,.85)';
+    if(S.contHint===k) return S.pulse ? 'rgba(255,201,60,.9)' : 'rgba(255,201,60,.35)';
+    if(S.cont && S.cont.found.includes(k)) return hexA(CONT7[k].c, .6);
+    return 'rgba(255,255,255,.05)';
+  }
+  if(S.hint===iso || (S.hintSet && S.hintSet.has(iso))) return S.pulse ? 'rgba(255,201,60,.9)' : 'rgba(255,201,60,.35)';
   if(S.sel===iso) return 'rgba(255,201,60,.7)';
   if(S.hover===iso) return 'rgba(255,236,170,.5)';
   const p = curPlayer();
-  if(p && p.stamps[iso] && S.mode!=='find') return 'rgba(63,196,122,.28)';
+  if(p && p.stamps[iso] && !hidesStamps()) return 'rgba(63,196,122,.28)';
   return 'rgba(255,255,255,.04)';
 }
 function polyAlt(f){
   const iso=f.iso; if(!iso || !BY[iso]) return 0.004;
-  if((S.flash&&S.flash.iso===iso) || S.sel===iso || S.hint===iso) return 0.035;
+  if((S.flash&&S.flash.iso===iso) || S.sel===iso || S.hint===iso || (S.hintSet&&S.hintSet.has(iso))) return 0.035;
+  if(S.mode==='continents' && (S.contFlash===geoCont(BY[iso]) || S.contHint===geoCont(BY[iso]))) return 0.03;
   if(S.hover===iso) return 0.02;
   return 0.008;
 }
 function refreshPolys(){ if(G) G.polygonCapColor(f=>capColor(f)).polygonAltitude(f=>polyAlt(f)); }
-function refreshAll(){ updateWho(); refreshPolys(); updateBubbles(); if(!$('#passport').hidden) renderPassport(); }
+function refreshAll(){ updateWho(); refreshPolys(); updateBubbles(); if(!$('#passport').hidden) renderPassport(); if(!$('#parent').hidden) renderParent(); }
 function fly(iso, altitude){
   const c = BY[iso]; if(!G || !c || (!c.lat && !c.lng && !c.hasShape)) return;
   G.controls().autoRotate = false;
   G.pointOfView({lat:c.lat,lng:c.lng,altitude:altitude||1.7}, 1300);
 }
+const flyArea = iso => fly(iso, BY[iso].area>0.02 ? 2.0 : 1.45);
 function flash(iso, good){
   S.flash={iso,good}; refreshPolys(); updateBubbles();
   clearTimeout(flash.t); flash.t=setTimeout(()=>{ S.flash=null; refreshPolys(); updateBubbles(); }, good?1600:900);
 }
-setInterval(()=>{ if(S.hint){ S.pulse=!S.pulse; refreshPolys(); } }, 550);
+function clearMarks(){ S.sel=null; S.hint=null; S.hintSet=null; S.contHint=null; S.contFlash=null; S.flash=null; }
+setInterval(()=>{ if(S.hint || S.hintSet || S.contHint){ S.pulse=!S.pulse; refreshPolys(); } }, 550);
 function makeBubble(d){
   const el = document.createElement('button');
   el.type='button'; el.className='bubble'; el.setAttribute('aria-label', BY[d.iso].name);
-  el.innerHTML = `<span class="b-in"><img alt="" src="${flagSrc(d.iso)}"></span>`;
+  el.innerHTML = `<span class="b-in"><img alt="" src="${flagSrc(d.iso)}"></span><span class="b-name">${esc(BY[d.iso].name)}</span>`;
   el.style.pointerEvents='auto';
   el.addEventListener('pointerdown', e=>e.stopPropagation());
   el.addEventListener('click', e=>{ e.stopPropagation(); onTap(d.iso); });
-  if(S.mode==='explore') el.title = BY[d.iso].name;
   bubbleEls[d.iso]=el; return el;
 }
 function updateBubbles(){
   const p = curPlayer();
+  $('#globe').classList.toggle('names', S.mode==='explore');
   for(const iso in bubbleEls){
-    const el = bubbleEls[iso];
-    el.classList.toggle('got', !!(p && p.stamps[iso] && S.mode!=='find'));
-    el.classList.toggle('hint', S.hint===iso || (S.flash&&S.flash.iso===iso));
-    el.title = S.mode==='explore' ? BY[iso].name : '';
+    const el = bubbleEls[iso], c = BY[iso];
+    el.classList.toggle('got', !!(p && p.stamps[iso] && !hidesStamps()));
+    const hinted = S.hint===iso || (S.hintSet && S.hintSet.has(iso)) || (S.flash&&S.flash.iso===iso) ||
+                   (S.mode==='continents' && (S.contHint===geoCont(c) || S.contFlash===geoCont(c)));
+    el.classList.toggle('hint', !!hinted);
   }
 }
 function setupGlobe(world, codes){
@@ -774,7 +1293,7 @@ function setupGlobe(world, codes){
     .polygonAltitude(f=>polyAlt(f))
     .polygonsTransitionDuration(280)
     .polygonLabel(f=> (S.mode==='explore' && f.iso) ? esc(BY[f.iso].name) : '')
-    .onPolygonHover(f=>{ const iso = f && f.iso ? f.iso : null; if(iso===S.hover) return; S.hover=iso; el.style.cursor = iso?'pointer':''; refreshPolys(); })
+    .onPolygonHover(f=>{ const iso = f && f.iso ? f.iso : null; if(iso===S.hover) return; S.hover=iso; el.style.cursor = iso?'pointer':''; if(S.mode!=='continents') refreshPolys(); })
     .onPolygonClick(f=>{ if(f && f.iso) onTap(f.iso); })
     .onGlobeClick(()=>onOcean())
     .htmlElementsData(BUBBLES)
@@ -792,32 +1311,76 @@ function setupGlobe(world, codes){
   sizeBubbles({altitude:2.4});
   const fit = () => G.width(el.clientWidth).height(el.clientHeight);
   fit(); new ResizeObserver(fit).observe(el);
-  let idle; el.addEventListener('pointerdown', ()=>{ ctr.autoRotate=false; clearTimeout(idle); idle=setTimeout(()=>{ if(!S.sel && !S.find && !S.quiz) ctr.autoRotate=true; }, 25000); });
+  let idle; el.addEventListener('pointerdown', ()=>{ ctr.autoRotate=false; clearTimeout(idle); idle=setTimeout(()=>{ if(S.mode==='explore' && !S.sel) ctr.autoRotate=true; }, 25000); });
 }
 
 /* ================= panel ================= */
 function openPanel(html){ const p=$('#panel'); p.innerHTML=html; p.hidden=false; p.scrollTop=0; $('#app').classList.add('panel-open'); }
 function closePanel(){ const p=$('#panel'); p.hidden=true; p.innerHTML=''; $('#app').classList.remove('panel-open'); }
+const backBtn = () => `<button class="back" type="button" data-act="games">◀ Games</button>`;
 function levelsHTML(){
+  if(isLittle()) return '';
   const L=[['easy','Big countries'],['more','More'],['all','All 195']];
   return `<div class="levels" role="group" aria-label="How many countries">${L.map(([k,t])=>`<button type="button" data-level="${k}" aria-pressed="${S.level===k}">${t}</button>`).join('')}</div>`;
 }
+const findHead = iso => { const c=BY[iso]; return `<div class="find-head">
+    <img class="flag-mid" alt="Flag of ${esc(c.name)}" src="${flagSrc(iso)}">
+    <div style="min-width:0"><p class="ask">Can you find</p><h2>${esc(c.name)}?</h2>
+    <p class="lbl" style="margin:4px 0 0">It's in ${esc(CONT[c.cont].name)}</p></div></div>`; };
+const newStampNote = () => `<div class="newstamp"><span class="e">📘</span>New stamp in your passport!</div>`;
 $('#panel').addEventListener('click', e=>{
-  const b = e.target.closest('button'); if(!b) return;
+  const b = e.target.closest('button'); if(!b || b.disabled) return;
   ac();
   if(b.classList.contains('close')){ S.sel=null; refreshPolys(); closePanel(); guide('Tap another country!', false); return; }
   if(b.dataset.level){ S.level=b.dataset.level; sfx.pop(); if(S.mode==='find') newFind(); else if(S.mode==='quiz') newQuizRound(); return; }
   const act = b.dataset.act;
-  if(act==='hello'){ const c=BY[b.dataset.iso]; say(c.hello); return; }
-  if(act==='again'){ const c=BY[b.dataset.iso]; say(c.fact); return; }
-  if(act==='hint') return showHint();
-  if(act==='skip'){ say('Okay, let\'s try another one!'); return newFind(); }
-  if(act==='next-find') return newFind();
-  if(act==='opt') return quizAnswer(b.dataset.iso, b);
-  if(act==='next-q') return nextQuizQ();
-  if(act==='again-quiz') return newQuizRound();
-  if(act==='say-q'){ const q=S.quiz&&S.quiz.q; if(q) say(q.speak); return; }
+  const acts = {
+    'hello':   ()=>say(BY[b.dataset.iso].hello),
+    'again':   ()=>say(BY[b.dataset.iso].fact),
+    'games':   ()=>setMode('games'),
+    'play':    ()=>{ sfx.pop(); setMode(b.dataset.game); },
+    'hint':    ()=>showHint(),
+    'skip':    ()=>{ say('Okay, let\'s try another one!'); newFind(); },
+    'next-find': ()=>newFind(),
+    'opt':     ()=>quizAnswer(b.dataset.iso),
+    'next-q':  ()=>nextQuizQ(),
+    'again-quiz': ()=>newQuizRound(),
+    'say-q':   ()=>{ const q=S.quiz&&S.quiz.q; if(q) say(q.speak); },
+    'safari-hint': ()=>safariHint(),
+    'safari-next': ()=>newSafari(),
+    'cont-hint':   ()=>contHint(),
+    'cont-next':   ()=>nextCont(),
+    'cont-again':  ()=>startContinents(),
+    'cont-song':   ()=>say(CONT_SONG),
+    'race-toggle': ()=>{ const r=S.race, id=b.dataset.id; r.ids = r.ids.includes(id) ? r.ids.filter(x=>x!==id) : r.ids.concat(id); sfx.pop(); renderRace(); },
+    'race-turns':  ()=>{ S.race.turns=Number(b.dataset.n); sfx.pop(); renderRace(); },
+    'race-start':  ()=>raceStart(),
+    'race-hint':   ()=>raceHint(),
+    'race-next':   ()=>raceNext(),
+    'race-again':  ()=>raceSetup(),
+    'm-begin':  ()=>{ const p=curPlayer(); if(p){ p.storySeen=true; savePlayer(p); } sfx.pop(); renderAlbum(); const nx=nextMission(p); if(nx) startMission(nx.n); },
+    'm-play':   ()=>{ sfx.pop(); startMission(Number(b.dataset.n)); },
+    'm-album':  ()=>{ S.mission=null; clearMarks(); refreshPolys(); updateBubbles(); renderAlbum(); guide('Here are all your postcards!', false); },
+    'm-hint':   ()=>missionHint(),
+    'm-help':   ()=>startRescue(),
+    'm-next':   ()=>{ const nx=nextMission(curPlayer()); if(nx) startMission(nx.n); else { S.mission=null; renderAlbum(); } },
+    'm-story':  ()=>say(STORY_INTRO)
+  };
+  if(acts[act]) acts[act]();
 });
+
+/* ================= Games menu ================= */
+function gamesFor(p){
+  const on = p && Array.isArray(p.games) ? p.games : GAME_IDS;
+  return GAMES.filter(g=>on.includes(g.id) && (g.id!=='race' || Store.players.length>=2));
+}
+function showGames(){
+  const list = gamesFor(curPlayer());
+  openPanel(`<h2>Pick a game</h2>
+    ${list.length ? `<div class="gtiles">${list.map(g=>`<button class="gtile" type="button" data-act="play" data-game="${g.id}"><span class="gi" aria-hidden="true">${g.icon}</span><b>${g.name}</b><span>${g.desc}</span></button>`).join('')}</div>`
+      : `<p class="fact">No games are switched on yet. A grown-up can turn them on in "For grown-ups".</p>`}`);
+  guide('Which game do you want to play?');
+}
 
 /* ================= Explore ================= */
 function exploreCard(iso, isNew){
@@ -830,7 +1393,7 @@ function exploreCard(iso, isNew){
     <div class="emojis" aria-hidden="true">${c.emo.map(e=>`<span>${e}</span>`).join('')}</div>
     <p class="fact">${esc(c.fact)}</p>
     <div class="row"><button class="btn" type="button" data-act="again" data-iso="${iso}">🔊 Hear it again</button></div>
-    ${isNew ? `<div class="newstamp"><span class="e">📘</span>New stamp in your passport!</div>` : ''}`;
+    ${isNew ? newStampNote() : ''}`;
 }
 function selectExplore(iso){
   const c = BY[iso]; S.sel = iso; refreshPolys(); fly(iso, c.area>0.02 ? 2.0 : 1.4);
@@ -842,12 +1405,12 @@ function selectExplore(iso){
 }
 function onOcean(){
   if(S.mode==='explore'){ if(S.sel){ S.sel=null; refreshPolys(); closePanel(); } guide('Splash! That\'s the big blue ocean. Tap on land to visit a country.'); }
-  else if(S.mode==='find' && S.find && !S.find.done){ sfx.oops(); guide('That\'s the ocean! Try tapping on land.'); }
+  else if(['find','safari','continents','race'].includes(S.mode) || (S.mode==='missions' && S.mission && S.mission.step==='find')){ sfx.oops(); guide('Splash! That\'s the ocean! Try tapping on land.'); }
 }
 
 /* ================= Find it ================= */
 function newFind(){
-  S.hint=null; S.flash=null; S.sel=null;
+  clearMarks();
   const p = curPlayer(), pool = levelPool();
   const fresh = pool.filter(i=>i!==S.lastFind && !(p && p.stamps[i]));
   const target = (fresh.length && Math.random()<.7) ? pick(fresh) : pick(pool.filter(i=>i!==S.lastFind));
@@ -861,54 +1424,54 @@ function newFind(){
 function renderFind(){
   const f = S.find, c = BY[f.target];
   if(!f.done){
-    openPanel(`${levelsHTML()}
-      <div class="find-head">
-        <img class="flag-mid" alt="Flag of ${esc(c.name)}" src="${flagSrc(f.target)}">
-        <div style="min-width:0"><p class="ask">Can you find</p><h2>${esc(c.name)}?</h2>
-        <p class="lbl" style="margin:4px 0 0">It's in ${esc(CONT[c.cont].name)}</p></div>
-      </div>
+    openPanel(`${backBtn()}${levelsHTML()}${findHead(f.target)}
       <div class="row"><button class="btn sun" type="button" data-act="hint">💡 Hint</button><button class="btn" type="button" data-act="skip">Skip ➜</button></div>`);
   } else {
-    openPanel(`${levelsHTML()}
+    openPanel(`${backBtn()}${levelsHTML()}
       <div class="big-cheer" aria-hidden="true">🎉</div>
       <h2>You found ${esc(c.name)}!</h2>
       <img class="flag-mid" alt="Flag of ${esc(c.name)}" src="${flagSrc(f.target)}">
       <p class="fact">${esc(c.fact)}</p>
-      ${f.isNew ? `<div class="newstamp"><span class="e">📘</span>New stamp in your passport!</div>` : ''}
+      ${f.isNew ? newStampNote() : ''}
       <div class="row"><button class="btn go" type="button" data-act="next-find">Find another ➜</button></div>`);
   }
 }
 function showHint(){
   const f=S.find; if(!f || f.done) return;
-  S.hint=f.target; refreshPolys(); updateBubbles(); fly(f.target, 2.1);
+  f.hinted = true; S.hint=f.target; refreshPolys(); updateBubbles(); fly(f.target, 2.1);
   guide(`Look for the twinkling yellow spot! ${BY[f.target].name} is in ${CONT[BY[f.target].cont].name}.`);
 }
 function findTap(iso){
-  const f = S.find; if(!f || f.done) return;
+  const f = S.find, p = curPlayer(); if(!f || f.done) return;
   if(iso===f.target){
     f.done=true; S.hint=null; flash(iso,true); celebrate(); addStar();
-    f.isNew = stamp(iso); fly(iso, BY[iso].area>0.02?1.9:1.4); renderFind();
+    if(f.tries===0 && !f.hinted) record(p, iso, true);
+    f.isNew = stamp(iso); if(!f.isNew) savePlayer(p);
+    flyArea(iso); renderFind();
     guide(`Yes! You found ${BY[iso].name}! You get a star!`, `Yes! You found ${BY[iso].name}! ${BY[iso].fact}`);
   } else {
     f.tries++; flash(iso,false); sfx.oops();
-    if(f.tries>=2){ guide(`That's ${BY[iso].name}. Here's a hint!`); setTimeout(showHint, 1400); }
+    if(f.tries===1){ record(p, f.target, false); savePlayer(p); }
+    if(f.tries >= (isLittle()?1:2)){ guide(`That's ${BY[iso].name}. Here's a hint!`); setTimeout(showHint, 1400); }
     else guide(`That's ${BY[iso].name}. Try again!`);
   }
 }
 
 /* ================= Quiz ================= */
 function similar(a,b){ return SIMILAR.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a)); }
-function newQuizRound(){ S.quiz={n:0,total:5,score:0,results:[],q:null}; S.sel=null; S.hint=null; nextQuizQ(); }
+function newQuizRound(){ clearMarks(); S.quiz={n:0,total:5,score:0,results:[],q:null}; nextQuizQ(); }
 function nextQuizQ(){
   const qz=S.quiz; if(qz.n>=qz.total) return quizEnd();
   qz.n++;
-  const pool = levelPool();
+  const pool = levelPool(), little = isLittle();
+  const clues = CLUES.filter(c=>c.iso!==S.lastQ && (!little || LITTLE.includes(c.iso)));
   let target, clue=null;
-  if(qz.n%2===0){ clue = pick(CLUES.filter(c=>c.iso!==S.lastQ)); target=clue.iso; }
+  if(qz.n%2===0 && clues.length){ clue = pick(clues); target=clue.iso; }
   else target = pick(pool.filter(i=>i!==S.lastQ));
   S.lastQ = target;
   const avoid = new Set([target, ...(clue?clue.x:[])]);
-  const others = shuffle((clue ? RANKED.slice(0,60) : pool).filter(i=>!avoid.has(i) && !similar(i,target))).slice(0,2);
+  const from = little ? poolFor('little') : clue ? RANKED.slice(0,60) : pool;
+  const others = shuffle(from.filter(i=>!avoid.has(i) && !similar(i,target))).slice(0, little?1:2);
   const c = BY[target];
   qz.q = { target, clue, opts:shuffle([target,...others]), wrong:[], done:false,
            speak: clue ? clue.q : `Which flag belongs to ${c.name}?` };
@@ -925,19 +1488,21 @@ function renderQuiz(){
     const label = q.clue || q.done || q.wrong.includes(iso) ? `<span>${esc(BY[iso].name)}</span>` : '';
     return `<button class="opt ${cls}" type="button" data-act="opt" data-iso="${iso}" ${q.done||q.wrong.includes(iso)?'disabled':''} aria-label="${q.clue?esc(BY[iso].name):'Flag option'}"><img alt="" src="${flagSrc(iso)}">${label}</button>`;
   }).join('');
-  openPanel(`${levelsHTML()}<div class="dots" aria-label="Question ${qz.n} of ${qz.total}">${dots}</div>
+  openPanel(`${backBtn()}${levelsHTML()}<div class="dots" aria-label="Question ${qz.n} of ${qz.total}">${dots}</div>
     ${head}
     <div class="row" style="margin-top:6px"><button class="btn" type="button" data-act="say-q">🔊 Say it again</button></div>
-    <div class="opts">${opts}</div>
+    <div class="opts ${q.opts.length===2?'two':''}">${opts}</div>
     ${q.done ? `<p class="fact">${esc(c.fact)}</p><div class="row"><button class="btn go" type="button" data-act="next-q">${qz.n>=qz.total?'See my stars ➜':'Next ➜'}</button></div>` : ''}`);
 }
 function quizAnswer(iso){
-  const qz=S.quiz, q=qz && qz.q; if(!q || q.done) return;
+  const qz=S.quiz, q=qz && qz.q, p=curPlayer(); if(!q || q.done) return;
   if(iso===q.target){
-    q.done=true; const first = q.wrong.length===0; qz.results.push(first); if(first){ qz.score++; addStar(); }
-    celebrate(); stamp(iso); S.sel=iso; refreshPolys(); fly(iso, BY[iso].area>0.02?2.0:1.5);
+    q.done=true; const first = q.wrong.length===0; qz.results.push(first);
+    if(first){ qz.score++; addStar(); record(p, iso, true); }
+    celebrate(); if(!stamp(iso)) savePlayer(p); S.sel=iso; refreshPolys(); flyArea(iso);
     renderQuiz(); guide(`Yes! That's ${BY[iso].name}!`, `Yes! That's ${BY[iso].name}! ${BY[iso].fact}`);
   } else {
+    if(!q.wrong.length){ record(p, q.target, false); savePlayer(p); }
     q.wrong.push(iso); sfx.oops(); renderQuiz();
     guide(q.clue ? `Not ${BY[iso].name}. Try again!` : `That's the flag of ${BY[iso].name}. Try again!`);
   }
@@ -945,47 +1510,268 @@ function quizAnswer(iso){
 function quizEnd(){
   const qz=S.quiz, p=curPlayer();
   const stars = '⭐'.repeat(qz.score) || '🌱';
-  openPanel(`${levelsHTML()}<div class="big-cheer" aria-hidden="true">${stars}</div>
+  openPanel(`${backBtn()}${levelsHTML()}<div class="big-cheer" aria-hidden="true">${stars}</div>
     <h2>Great job${p?', '+esc(p.name):''}!</h2>
     <p class="fact">You got ${qz.score} out of ${qz.total} right on the first try.</p>
     <div class="row"><button class="btn go" type="button" data-act="again-quiz">Play again ➜</button></div>`);
   celebrate();
   guide(`Great job${p?', '+p.name:''}! You got ${qz.score} ${qz.score===1?'star':'stars'}!`);
+  if(p && qz.score===qz.total) checkAwards(p, ['q5']);
   S.quiz.q=null;
+}
+
+/* ================= Animal Safari ================= */
+const listNames = isos => { const n=isos.map(i=>BY[i].name); return n.length<2 ? n.join('') : n.slice(0,-1).join(', ')+' and '+n[n.length-1]; };
+function newSafari(){
+  clearMarks();
+  const pool = ANIMALS.filter(a=>(!isLittle() || a.little) && a.emoji!==S.lastAnimal);
+  const a = pick(pool); S.lastAnimal = a.emoji;
+  S.safari = {a, tries:0, done:false, found:null};
+  refreshPolys(); updateBubbles(); renderSafari();
+  G.controls().autoRotate=false; G.pointOfView({altitude:2.5}, 900);
+  guide(`Where do ${a.name.toLowerCase()} live? Tap their home on the globe!`);
+}
+function renderSafari(){
+  const s=S.safari, a=s.a;
+  if(!s.done){
+    openPanel(`${backBtn()}<div class="clue" aria-hidden="true">${a.emoji}</div>
+      <p class="ask">Where do</p><h2>${esc(a.name)} live?</h2>
+      <p class="lbl" style="margin-top:6px">Tap their home on the globe</p>
+      <div class="row"><button class="btn sun" type="button" data-act="safari-hint">💡 Hint</button><button class="btn" type="button" data-act="safari-next">Skip ➜</button></div>`);
+  } else {
+    const iso=s.found, others=a.isos.filter(i=>i!==iso && !BY[i].place).slice(0,3);
+    openPanel(`${backBtn()}<div class="clue" aria-hidden="true">${a.emoji}🎉</div>
+      <h2>${esc(a.name)} live in ${esc(BY[iso].name)}!</h2>
+      ${others.length ? `<p class="fact">They also live in ${esc(listNames(others))}${a.isos.length-1>others.length?' and more':''}.</p>` : ''}
+      ${s.isNew ? newStampNote() : ''}
+      <div class="row"><button class="btn go" type="button" data-act="safari-next">Next animal ➜</button></div>`);
+  }
+}
+function safariHint(){
+  const s=S.safari; if(!s || s.done) return;
+  s.hinted=true; S.hintSet=new Set(s.a.isos); refreshPolys(); updateBubbles(); fly(s.a.isos[0], 2.2);
+  guide(`Look for the twinkling yellow places!`);
+}
+function safariTap(iso){
+  const s=S.safari; if(!s || s.done) return;
+  if(s.a.isos.includes(iso)){
+    s.done=true; s.found=iso; S.hintSet=null; flash(iso,true); celebrate(); addStar();
+    s.isNew = stamp(iso); flyArea(iso); renderSafari();
+    const others=s.a.isos.filter(i=>i!==iso && !BY[i].place).slice(0,3);
+    guide(`Yes! ${s.a.name} live in ${BY[iso].name}!`, `Yes! ${s.a.name} live in ${BY[iso].name}!${others.length?` They also live in ${listNames(others)}.`:''}`);
+  } else {
+    s.tries++; flash(iso,false); sfx.oops();
+    if(s.tries >= (isLittle()?1:2)){ guide(`${s.a.name} don't live in ${BY[iso].name}. Here's a hint!`); setTimeout(safariHint, 1400); }
+    else guide(`${s.a.name} don't live in ${BY[iso].name}. Try again!`);
+  }
+}
+
+/* ================= Continents ================= */
+const CONT_SONG = 'There are seven continents! Africa, Asia, Europe, North America, South America, Oceania, and icy Antarctica. Seven, hooray!';
+function startContinents(){
+  clearMarks();
+  S.cont = {order:shuffle(CONT7_ORDER), i:0, found:[], tries:0, done:false, firstTry:0};
+  refreshPolys(); updateBubbles();
+  G.controls().autoRotate=false; G.pointOfView({lat:15,lng:20,altitude:2.7}, 900);
+  renderCont();
+  guide('Let\'s find all seven continents!', CONT_SONG + ' Can you find ' + CONT7[S.cont.order[0]].name + '?');
+}
+function renderCont(){
+  const s=S.cont, k=s.order[s.i];
+  const chips = CONT7_ORDER.map(x=> s.found.includes(x) ? `<span class="got" style="--cc:${CONT7[x].c}">✓ ${CONT7[x].name}</span>` : `<span>?</span>`).join('');
+  if(s.i >= s.order.length){
+    openPanel(`${backBtn()}<div class="big-cheer" aria-hidden="true">🗺️🎉</div><h2>You found all 7 continents!</h2>
+      <div class="cont-chips">${chips}</div>
+      <div class="row"><button class="btn go" type="button" data-act="cont-again">Play again ➜</button><button class="btn" type="button" data-act="cont-song">🔊 Seven continents</button></div>`);
+    return;
+  }
+  if(!s.done){
+    openPanel(`${backBtn()}<div class="cont-chips" aria-label="Continents found">${chips}</div>
+      <p class="ask">Can you find</p><h2>${CONT7[k].name}?</h2>
+      <p class="lbl" style="margin-top:6px">Tap any country in ${CONT7[k].name}</p>
+      <div class="row"><button class="btn sun" type="button" data-act="cont-hint">💡 Hint</button><button class="btn" type="button" data-act="cont-song">🔊 Seven continents</button></div>`);
+  } else {
+    openPanel(`${backBtn()}<div class="cont-chips">${chips}</div>
+      <div class="big-cheer" aria-hidden="true">🎉</div><h2>That's ${CONT7[k].name}!</h2>
+      <div class="row"><button class="btn go" type="button" data-act="cont-next">${s.i+1>=s.order.length?'Finish ➜':'Next continent ➜'}</button></div>`);
+  }
+}
+function contHint(){
+  const s=S.cont; if(!s || s.done) return; const k=s.order[s.i];
+  s.hinted=true; S.contHint=k; refreshPolys(); updateBubbles();
+  G.pointOfView({lat:CONT7[k].lat,lng:CONT7[k].lng,altitude:2.3}, 1300);
+  guide(`Look for the twinkling yellow land! That's ${CONT7[k].name}.`);
+}
+function contTap(iso){
+  const s=S.cont; if(!s || s.done || s.i>=s.order.length) return;
+  const k=s.order[s.i], got=geoCont(BY[iso]);
+  if(got===k){
+    s.done=true; s.found.push(k); if(!s.tries && !s.hinted) s.firstTry++;
+    S.contHint=null; S.contFlash=k; refreshPolys(); updateBubbles(); celebrate(); addStar();
+    setTimeout(()=>{ S.contFlash=null; refreshPolys(); updateBubbles(); }, 1600);
+    G.pointOfView({lat:CONT7[k].lat,lng:CONT7[k].lng,altitude:2.4}, 1300);
+    renderCont(); guide(`Yes! ${BY[iso].name} is in ${CONT7[k].name}!`);
+  } else {
+    s.tries++; flash(iso,false); sfx.oops();
+    const msg = `${BY[iso].name} is in ${CONT7[got].name}.`;
+    if(s.tries >= (isLittle()?1:2)){ guide(`${msg} Here's a hint!`); setTimeout(contHint, 1400); }
+    else guide(`${msg} Try again!`);
+  }
+}
+function nextCont(){
+  const s=S.cont; s.i++; s.done=false; s.tries=0; s.hinted=false;
+  if(s.i>=s.order.length){
+    renderCont(); celebrate(); guide('Amazing! You found all seven continents!', CONT_SONG);
+    const p=curPlayer(); if(p) checkAwards(p, ['cont7']);
+    return;
+  }
+  renderCont(); guide(`Can you find ${CONT7[s.order[s.i]].name}?`);
+}
+
+/* ================= Take turns race ================= */
+function raceSetup(){
+  clearMarks();
+  S.race = {phase:'setup', ids:Store.players.map(p=>p.id), turns:3};
+  renderRace(); guide("Who's playing? Pick the explorers, then press Start!");
+}
+function scoreboard(){
+  const r=S.race;
+  return `<div class="board">${r.ids.map((id,i)=>{ const p=playerById(id); if(!p) return '';
+    return `<span class="sc ${r.phase==='play'&&i===r.idx?'now':''}" style="--pc:${esc(p.color)}"><span class="av">${esc(p.avatar)}</span>${esc(p.name)} <b>${r.scores[id]||0}</b></span>`; }).join('')}</div>`;
+}
+function renderRace(){
+  const r=S.race;
+  if(r.phase==='setup'){
+    openPanel(`${backBtn()}<h2>Take turns</h2><p class="ask">Who's playing?</p>
+      <div class="race-pick">${Store.players.map(p=>`<button type="button" class="rp" data-act="race-toggle" data-id="${esc(p.id)}" aria-pressed="${r.ids.includes(p.id)}" style="--pc:${esc(p.color)}"><span class="av">${esc(p.avatar)}</span>${esc(p.name)}</button>`).join('')}</div>
+      <p class="ask">Turns each</p>
+      <div class="levels">${[3,5].map(n=>`<button type="button" data-act="race-turns" data-n="${n}" aria-pressed="${r.turns===n}">${n} turns</button>`).join('')}</div>
+      <p class="lbl" style="margin-top:12px">3 points on the first try, 2 on the second, 1 after that</p>
+      <div class="row"><button class="btn go" type="button" data-act="race-start" ${r.ids.length<2?'disabled':''}>Start! ➜</button></div>`);
+    return;
+  }
+  if(r.phase==='play'){
+    const p=playerById(r.ids[r.idx]);
+    if(!r.done){
+      openPanel(`${backBtn()}${scoreboard()}<div class="turn" style="--pc:${esc(p.color)}"><span class="av">${esc(p.avatar)}</span><b>${esc(p.name)}'s turn</b></div>
+        ${findHead(r.target)}
+        <div class="row"><button class="btn sun" type="button" data-act="race-hint">💡 Hint</button></div>`);
+    } else {
+      const last = r.idx===r.ids.length-1 && r.round>=r.turns;
+      const nextP = playerById(r.ids[(r.idx+1)%r.ids.length]);
+      openPanel(`${backBtn()}${scoreboard()}<div class="big-cheer" aria-hidden="true">🎉</div>
+        <h2>${esc(p.name)} found ${esc(BY[r.target].name)}!</h2><p class="fact">+${r.last} ${r.last===1?'point':'points'}</p>
+        <div class="row"><button class="btn go" type="button" data-act="race-next">${last?'See who won ➜':esc(nextP.name)+'\'s turn ➜'}</button></div>`);
+    }
+    return;
+  }
+  const best = Math.max(...r.ids.map(id=>r.scores[id]||0));
+  const winners = r.ids.filter(id=>(r.scores[id]||0)===best).map(playerById);
+  const title = winners.length>1 ? 'It\'s a tie! Everyone wins!' : `${winners[0].name} wins!`;
+  openPanel(`${backBtn()}<div class="big-cheer" aria-hidden="true">🏆</div><h2>${esc(title)}</h2>${scoreboard()}
+    <div class="row"><button class="btn go" type="button" data-act="race-again">Play again ➜</button></div>`);
+}
+function raceStart(){
+  const r=S.race; if(r.ids.length<2) return;
+  r.ids = shuffle(r.ids); r.phase='play'; r.round=1; r.idx=0; r.scores={}; r.used=new Set();
+  raceTurn();
+}
+function raceTurn(){
+  const r=S.race, p=playerById(r.ids[r.idx]);
+  clearMarks();
+  const pool = poolFor(levelFor(p)).filter(i=>!r.used.has(i));
+  r.target = pick(pool.length ? pool : poolFor(levelFor(p))); r.used.add(r.target);
+  r.tries=0; r.hinted=false; r.done=false;
+  refreshPolys(); updateBubbles(); renderRace();
+  G.controls().autoRotate=false; G.pointOfView({altitude:2.5}, 900);
+  guide(`${p.name}'s turn! Can you find ${BY[r.target].name}?`);
+}
+function raceHint(){
+  const r=S.race; if(!r || r.phase!=='play' || r.done) return;
+  r.hinted=true; S.hint=r.target; refreshPolys(); updateBubbles(); fly(r.target, 2.1);
+  guide(`Look for the twinkling yellow spot!`);
+}
+function raceTap(iso){
+  const r=S.race; if(!r || r.phase!=='play' || r.done) return;
+  const p=playerById(r.ids[r.idx]);
+  if(iso===r.target){
+    r.done=true; S.hint=null;
+    r.last = (r.tries===0 && !r.hinted) ? 3 : (r.tries<=1 && !r.hinted) ? 2 : 1;
+    r.scores[p.id]=(r.scores[p.id]||0)+r.last;
+    if(r.tries===0 && !r.hinted) record(p, iso, true);
+    flash(iso,true); celebrate(); addStar(p); if(!stamp(iso,p)) savePlayer(p); flyArea(iso);
+    renderRace(); guide(`Yes! ${p.name} found ${BY[iso].name}! ${r.last} ${r.last===1?'point':'points'}!`);
+  } else {
+    r.tries++; flash(iso,false); sfx.oops();
+    if(r.tries===1){ record(p, r.target, false); savePlayer(p); }
+    if(r.tries >= (p.level==='little'?1:2) && !r.hinted){ guide(`That's ${BY[iso].name}. Here's a hint!`); setTimeout(raceHint, 1400); }
+    else guide(`That's ${BY[iso].name}. Try again, ${p.name}!`);
+  }
+}
+function raceNext(){
+  const r=S.race; r.idx++;
+  if(r.idx>=r.ids.length){ r.idx=0; r.round++; }
+  if(r.round>r.turns){
+    r.phase='end'; clearMarks(); refreshPolys(); updateBubbles(); renderRace(); celebrate();
+    const best = Math.max(...r.ids.map(id=>r.scores[id]||0));
+    const winners = r.ids.filter(id=>(r.scores[id]||0)===best).map(playerById);
+    guide(winners.length>1 ? 'It\'s a tie! Everyone wins! Great exploring!' : `${winners[0].name} wins! Great exploring, everyone!`);
+    winners.forEach(w=>checkAwards(w, ['race']));
+    return;
+  }
+  raceTurn();
 }
 
 /* ================= tap router & modes ================= */
 function onTap(iso){
   ac(); G.controls().autoRotate=false;
-  if(S.mode==='explore') selectExplore(iso);
-  else if(S.mode==='find') findTap(iso);
-  else if(S.mode==='quiz'){ guide(`That's ${BY[iso].name}! Pick an answer on the card.`); }
+  const m = S.mode;
+  if(m==='explore') selectExplore(iso);
+  else if(m==='find') findTap(iso);
+  else if(m==='safari') safariTap(iso);
+  else if(m==='continents') contTap(iso);
+  else if(m==='race') raceTap(iso);
+  else if(m==='quiz') guide(`That's ${BY[iso].name}! Pick an answer on the card.`);
+  else if(m==='games') guide(`That's ${BY[iso].name}! Pick a game to play.`);
+  else if(m==='missions') missionTap(iso);
 }
+const navFor = m => (m==='explore'||m==='missions') ? m : 'games';
+function setNav(which){ document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.mode===which))); }
 function setMode(m){
   if(m==='passport'){ openPassport(); return; }
-  S.mode=m; S.sel=null; S.hint=null; S.flash=null; S.find=null; S.quiz=null;
-  document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.mode===m)));
+  if(m==='home'){ openHome(); return; }
+  S.mode=m; clearMarks(); S.find=null; S.quiz=null; S.safari=null; S.cont=null; S.race=null; S.mission=null;
+  setNav(navFor(m));
   closePanel(); refreshPolys(); updateBubbles();
-  if(m==='explore'){ const p=curPlayer(); guide(`Spin the globe and tap any country to visit it${p?', '+p.name:''}!`); }
+  if(m==='missions') showMissions();
+  else if(m==='explore'){ const p=curPlayer(); guide(`Spin the globe and tap any country to visit it${p?', '+p.name:''}!`); }
+  else if(m==='games') showGames();
   else if(m==='find') newFind();
   else if(m==='quiz') newQuizRound();
+  else if(m==='safari') newSafari();
+  else if(m==='continents') startContinents();
+  else if(m==='race') raceSetup();
 }
 $('#modes').addEventListener('click', e=>{ const b=e.target.closest('button[data-mode]'); if(!b) return; ac(); sfx.pop(); setMode(b.dataset.mode); });
 
 /* ================= Passport ================= */
 function openPassport(){
   const ov=$('#passport'); renderPassport(); ov.hidden=false; ov.scrollTop=0;
-  document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.mode==='passport')));
-  const p=curPlayer(), n = p ? REAL.filter(c=>p.stamps[c.iso]).length : 0;
+  setNav('passport');
+  const n = stampCount(curPlayer());
   guide(n ? `Wow! You have ${n} ${n===1?'stamp':'stamps'} in your passport!` : 'Your passport is empty. Visit countries to collect stamps!');
 }
 function closePassport(){
   $('#passport').hidden=true;
-  document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.mode===S.mode)));
+  setNav(navFor(S.mode));
 }
 function renderPassport(){
   const p=curPlayer(); if(!p) return;
-  const got = REAL.filter(c=>p.stamps[c.iso]).length;
+  const got = stampCount(p);
+  const trophies = ALL_TROPHIES.map(t=>{
+    const has = !!p.trophies[t.id];
+    return `<div class="trophy ${has?'':'locked'}"><span class="ti" aria-hidden="true">${t.icon}</span>${esc(has ? t.name : (t.n ? t.n+' stamps' : t.name))}</div>`;
+  }).join('');
   const sections = CONT_ORDER.map(k=>{
     const list = REAL.filter(c=>c.cont===k).sort((a,b)=>a.name.localeCompare(b.name));
     const n = list.filter(c=>p.stamps[c.iso]).length;
@@ -1001,10 +1787,12 @@ function renderPassport(){
       <div class="tot"><b>${got}</b>of ${REAL.length} countries · ⭐ ${p.stars||0}</div>
       <button class="close" type="button" aria-label="Close passport">✕</button>
       <div class="bar" aria-hidden="true"><i style="width:${Math.max(2,got/REAL.length*100)}%"></i></div>
-    </div>${sections}</div></div>`;
+    </div>
+    <section class="cont"><h3>Trophies <small>${Object.keys(p.trophies).length} of ${ALL_TROPHIES.length}</small></h3><div class="shelf">${trophies}</div></section>
+    ${sections}</div></div>`;
 }
 $('#passport').addEventListener('click', e=>{
-  const b=e.target.closest('button'); if(!b) return;
+  const b=e.target.closest('button'); if(!b || b.disabled) return;
   if(b.classList.contains('close')){ closePassport(); return; }
   if(b.dataset.iso){ closePassport(); if(S.mode!=='explore') setMode('explore'); selectExplore(b.dataset.iso); }
 });
@@ -1015,9 +1803,10 @@ function renderPlayers(){
   const ov = $('#players'); if(ov.hidden) return;
   if(editing){ renderEdit(); return; }
   const cards = Store.players.map(p=>{
-    const n = REAL.filter(c=>p.stamps[c.iso]).length;
+    const n = stampCount(p);
     return `<div style="position:relative"><button class="pcard" type="button" data-pick="${esc(p.id)}" style="--pc:${esc(p.color)}">
-      <span class="av">${esc(p.avatar)}</span><span class="nm">${esc(p.name)}</span><span class="meta">📘 ${n} stamps · ⭐ ${p.stars||0}</span></button>
+      <span class="av">${esc(p.avatar)}</span><span class="nm">${esc(p.name)}</span><span class="meta">📘 ${n} stamps · ⭐ ${p.stars||0}</span>
+      ${p.level==='little'?'<span class="meta">Little Explorer</span>':''}</button>
       <button class="edit-pen" type="button" data-edit="${esc(p.id)}" aria-label="Change ${esc(p.name)}">✏️</button></div>`;
   }).join('');
   ov.innerHTML = `<div class="ov-inner">
@@ -1026,10 +1815,13 @@ function renderPlayers(){
     <div class="pcards">${Store.loaded ? cards : '<p class="note">Finding your explorers…</p>'}
       <button class="pcard add" type="button" data-add="1"><span class="av">➕</span><span class="nm">New explorer</span></button></div>
     <p class="note" id="storeNote" ${Store.note?'':'hidden'}>${esc(Store.note||'')}</p>
+    <button class="grown" type="button" id="grownBtn"><span class="fill"></span><span class="t">🔒 Hold for grown-ups</span></button>
   </div>`;
 }
 function renderEdit(){
   const e = editing, isNew = !e.id;
+  const p = isNew ? null : Store.players.find(x=>x.id===e.id);
+  const n = stampCount(p), st = p ? (p.stars||0) : 0;
   $('#players').innerHTML = `<div class="ov-inner"><form class="form" id="editForm" novalidate>
     <h2>${isNew?'New explorer':'Change explorer'}</h2>
     <label class="lbl" for="pname">Name</label>
@@ -1038,10 +1830,17 @@ function renderEdit(){
     <div class="pick" role="group" aria-label="Animal">${AVATARS.map(a=>`<button type="button" data-av="${a}" aria-pressed="${e.avatar===a}">${a}</button>`).join('')}</div>
     <span class="lbl">Pick a color</span>
     <div class="pick colors" role="group" aria-label="Color">${COLORS.map(c=>`<button type="button" data-col="${c}" aria-pressed="${e.color===c}" style="background:${c}" aria-label="Color"></button>`).join('')}</div>
+    ${isNew ? `<span class="lbl">Level</span><div class="choices">${LEVELS.map(([k,t,d])=>`<button type="button" class="choice" data-elevel="${k}" aria-pressed="${e.level===k}"><b>${t}</b>${d}</button>`).join('')}</div>` : `
+      <span class="lbl">Passport</span>
+      <div class="row" style="margin-top:0;align-items:center">
+        <span style="font-weight:700">📘 ${n} ${n===1?'stamp':'stamps'} · ⭐ ${st} ${st===1?'star':'stars'} · 🏆 ${p?Object.keys(p.trophies).length:0}</span>
+        ${(n||st||(p&&Object.keys(p.trophies).length))?`<button class="btn danger ${e.clearArmed?'armed':''}" type="button" data-clear="1">${e.clearArmed?'Press again to start over':'Start over: clear stamps, stars, trophies, postcards, coins and Bao\'s things'}</button>`:''}
+      </div>
+      ${e.cleared?'<p class="note" style="color:#1d7a47">The passport is empty again. Time for new adventures!</p>':''}`}
     <div class="row">
       <button class="btn go" type="submit">${isNew?'Start exploring ➜':'Save'}</button>
       <button class="btn" type="button" data-cancel="1">Back</button>
-      ${isNew?'':`<button class="btn danger ${e.armed?'armed':''}" type="button" data-del="1">${e.armed?'Tap again to remove':'Remove explorer'}</button>`}
+      ${isNew?'':`<button class="btn danger ${e.armed?'armed':''}" type="button" data-del="1">${e.armed?'Press again to remove':'Remove explorer'}</button>`}
     </div>
     <p class="note" id="formMsg" style="color:var(--paper-soft)" hidden></p>
   </form></div>`;
@@ -1051,13 +1850,22 @@ function openPlayers(){ editing=null; $('#players').hidden=false; renderPlayers(
 $('#who').addEventListener('click', ()=>{ ac(); stopTalking(); openPlayers(); });
 $('#players').addEventListener('click', ev=>{
   const b = ev.target.closest('button'); if(!b) return; ac();
+  if(b.id==='grownBtn') return;
   if(b.dataset.pick){ choosePlayer(b.dataset.pick); return; }
-  if(b.dataset.add){ editing={id:null,name:'',avatar:pick(AVATARS),color:pick(COLORS)}; renderEdit(); setTimeout(()=>$('#pname').focus(),50); return; }
+  if(b.dataset.add){ editing={id:null,name:'',avatar:pick(AVATARS),color:pick(COLORS),level:'explorer'}; renderEdit(); setTimeout(()=>$('#pname').focus(),50); return; }
   if(b.dataset.edit){ const p=Store.players.find(x=>x.id===b.dataset.edit); if(p){ editing={id:p.id,name:p.name,avatar:p.avatar,color:p.color}; renderEdit(); } return; }
   if(b.dataset.av){ editing.avatar=b.dataset.av; sfx.pop(); renderEdit(); return; }
   if(b.dataset.col){ editing.color=b.dataset.col; sfx.pop(); renderEdit(); return; }
+  if(b.dataset.elevel){ editing.level=b.dataset.elevel; sfx.pop(); renderEdit(); return; }
   if(b.dataset.cancel){ editing=null; renderPlayers(); return; }
-  if(b.dataset.del){ if(!editing.armed){ editing.armed=true; renderEdit(); return; } const id=editing.id; editing=null; removePlayer(id); return; }
+  if(b.dataset.clear){
+    if(!editing.clearArmed){ editing.clearArmed=true; editing.armed=false; renderEdit(); return; }
+    const p=Store.players.find(x=>x.id===editing.id);
+    if(p){ Object.assign(p, {stamps:{}, stars:0, trophies:{}, stats:{}, coins:0, owned:{}, postcards:{}, home:[], storySeen:false,
+             outfit:{head:'safari',eyes:null,neck:null,back:null}}); savePlayer(p); setBao(); refreshAll(); }
+    editing.clearArmed=false; editing.cleared=true; sfx.pop(); renderEdit(); return;
+  }
+  if(b.dataset.del){ if(!editing.armed){ editing.clearArmed=false; editing.armed=true; renderEdit(); return; } const id=editing.id; editing=null; removePlayer(id); return; }
 });
 $('#players').addEventListener('submit', ev=>{
   ev.preventDefault();
@@ -1070,23 +1878,425 @@ $('#players').addEventListener('submit', ev=>{
   } else {
     const slug = name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,20) || 'explorer';
     const id = slug + '-' + Math.random().toString(36).slice(2,6);
-    const p = {id,name,avatar:editing.avatar,color:editing.color,stamps:{},stars:0};
+    const p = normalize({id,name,avatar:editing.avatar,color:editing.color,level:editing.level||'explorer'});
     Store.players.push(p); savePlayer(p); editing=null; choosePlayer(id);
   }
 });
+/* hold-to-open, so little hands don't wander into the grown-up settings */
+let holdTimer=null;
+function holdStart(e){ const b=e.target.closest('#grownBtn'); if(!b) return; b.classList.add('holding'); clearTimeout(holdTimer); holdTimer=setTimeout(()=>{ b.classList.remove('holding'); openParent(); }, 1500); }
+function holdEnd(){ clearTimeout(holdTimer); const b=$('#grownBtn'); if(b) b.classList.remove('holding'); }
+$('#players').addEventListener('pointerdown', holdStart);
+['pointerup','pointerleave','pointercancel'].forEach(t=>$('#players').addEventListener(t, holdEnd));
+$('#players').addEventListener('keydown', e=>{ if(e.target.id==='grownBtn' && (e.key==='Enter'||e.key===' ') && !e.repeat){ e.preventDefault(); holdStart(e); } });
+$('#players').addEventListener('keyup', e=>{ if(e.target.id==='grownBtn') holdEnd(); });
 function choosePlayer(id){
   const p = Store.players.find(x=>x.id===id); if(!p) return;
   S.playerId = id; try{ localStorage.setItem('panda-world-last', id); }catch(e){}
   $('#players').hidden=true; editing=null;
-  sfx.yay(); updateWho(); refreshAll();
-  S.mode='explore'; setMode('explore');
-  guide(`Hi ${p.name}! I'm Bao the panda. Spin the globe and tap any country to visit it!`);
+  S.level = levelFor(p);
+  $('#app').classList.toggle('little', p.level==='little');
+  sfx.yay(); updateWho(); setBao(); refreshAll();
+  setMode('missions');
 }
+
+/* ================= For grown-ups ================= */
+const LEVELS = [['little','Little Explorer','About 20 famous countries, bigger buttons, easier hints'],['explorer','Explorer','Starts with the 40 biggest countries'],['expert','Expert','All 195 countries from the start']];
+function openParent(){ stopTalking(); $('#players').hidden=true; const ov=$('#parent'); ov.hidden=false; renderParent(); ov.scrollTop=0; }
+function closeParent(){ $('#parent').hidden=true; openPlayers(); }
+function renderParent(){
+  const cards = Store.players.map(p=>{
+    const n = stampCount(p);
+    const bars = CONT_ORDER.map(k=>{ const L=REAL.filter(c=>c.cont===k), g=L.filter(c=>p.stamps[c.iso]).length;
+      return `<div class="pbar"><span>${CONT[k].name}</span><div class="bar2"><i style="width:${g/L.length*100}%;background:${CONT[k].c}"></i></div><span class="num">${g} / ${L.length}</span></div>`; }).join('');
+    const st = Object.entries(p.stats).filter(([i,s])=>BY[i] && Array.isArray(s));
+    const good = st.filter(([i,s])=>s[0]>0 && s[1]===0).sort((a,b)=>b[1][0]-a[1][0]).slice(0,12);
+    const tricky = st.filter(([i,s])=>s[1]>0).sort((a,b)=>b[1][1]-a[1][1]).slice(0,12);
+    const chip = ([i,s],tag) => `<span class="fc"><img alt="" src="${flagSrc(i)}">${esc(BY[i].name)}${tag(s)}</span>`;
+    const on = Array.isArray(p.games) ? p.games : GAME_IDS;
+    return `<section class="pcard2" style="--pc:${esc(p.color)}">
+      <div class="pc-top"><span class="av">${esc(p.avatar)}</span><h2>${esc(p.name)}</h2>
+        <span class="meta">📮 ${postcardCount(p)} of ${MISSIONS.length} postcards · 📘 ${n} of ${REAL.length} · ⭐ ${p.stars||0} · 🎋 ${p.coins||0} · 🏆 ${Object.keys(p.trophies).length}</span></div>
+      <div class="cols2">
+        <div><p class="lbl">Countries visited</p><div class="pbars">${bars}</div></div>
+        <div style="display:grid;gap:12px;align-content:start">
+          <div><p class="lbl">Knows well (right first time)</p><div class="flagchips">${good.length?good.map(x=>chip(x,s=>` ×${s[0]}`)).join(''):'<span class="note-dark">Nothing yet. Play Find it! or the Flag Quiz.</span>'}</div></div>
+          <div><p class="lbl">Tricky ones (missed)</p><div class="flagchips">${tricky.length?tricky.map(x=>chip(x,s=>` missed ${s[1]}×`)).join(''):'<span class="note-dark">No misses yet.</span>'}</div></div>
+        </div>
+      </div>
+      <div><p class="lbl">Level</p><div class="choices">${LEVELS.map(([k,t,d])=>`<button type="button" class="choice" data-plevel="${k}" data-id="${esc(p.id)}" aria-pressed="${p.level===k}"><b>${t}</b>${d}</button>`).join('')}</div></div>
+      <div><p class="lbl">Games ${esc(p.name)} can play</p><div class="choices">${GAMES.map(g=>`<button type="button" class="choice small" data-pgame="${g.id}" data-id="${esc(p.id)}" aria-pressed="${on.includes(g.id)}"><b>${g.icon} ${g.name}</b></button>`).join('')}</div></div>
+    </section>`;
+  }).join('');
+  $('#parent').innerHTML = `<div class="ov-inner"><div class="pv">
+    <div class="pv-head"><h1>For grown-ups</h1><button class="btn sun" type="button" data-pclose="1">Done</button></div>
+    ${voiceSection()}
+    <p class="note">Progress, levels and games for each explorer. Changes save right away.</p>
+    ${cards || '<p class="note">No explorers yet.</p>'}</div></div>`;
+}
+$('#parent').addEventListener('click', e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.pclose){ closeParent(); return; }
+  if(b.dataset.voice || b.dataset.pace){
+    try{
+      if(b.dataset.voice){ voicePref=b.dataset.voice; localStorage.setItem(VOICE_KEY, voicePref); }
+      if(b.dataset.pace){ pacePref=b.dataset.pace; localStorage.setItem(PACE_KEY, pacePref); }
+    }catch(err){}
+    browserSay(pick(['Hi! I\'m Bao! Let\'s go on an adventure!','Woohoo! Let\'s find my postcards!','Hello, explorer! Ready? Let\'s go!']));
+    renderParent(); return;
+  }
+  const p = b.dataset.id && playerById(b.dataset.id); if(!p) return;
+  if(b.dataset.plevel){ p.level=b.dataset.plevel; }
+  if(b.dataset.pgame){ const on = Array.isArray(p.games) ? p.games.slice() : GAME_IDS.slice(); const g=b.dataset.pgame; p.games = on.includes(g) ? on.filter(x=>x!==g) : on.concat(g); }
+  savePlayer(p); sfx.pop();
+  if(p.id===S.playerId){ S.level=levelFor(p); $('#app').classList.toggle('little', p.level==='little'); }
+  renderParent();
+});
+
+function voiceSection(){
+  if(!('speechSynthesis' in window)) return '';
+  const vs = englishVoices().slice(0,8), cur = pickVoice();
+  const short = n => n.replace(/^(Microsoft|Google|Apple)\s+/i,'').replace(/\s*Online/i,'').replace(/\s*\(Natural\)/i,'').replace(/\s*-\s*English.*$/i,'').trim() || n;
+  return `<section class="pcard2"><div class="pc-top"><span class="av" style="--pc:#ffc93c">🔊</span><h2>Bao's voice on this device</h2></div>
+    <div><p class="lbl">Voice (press one to hear it)</p><div class="choices">${vs.length ? vs.map(v=>`<button type="button" class="choice" data-voice="${esc(v.name)}" aria-pressed="${!!cur && cur.name===v.name}"><b>${esc(short(v.name))}</b>${esc(v.lang)}${/natural|google|enhanced|premium|siri/i.test(v.name)?' · natural-sounding':''}</button>`).join('') : '<span class="note-dark">This browser hasn\'t shared its voices yet. Try again in a moment.</span>'}</div></div>
+    <div><p class="lbl">How Bao talks</p><div class="choices">${Object.entries(PACES).map(([k,v])=>`<button type="button" class="choice small" data-pace="${k}" aria-pressed="${pacePref===k}"><b>${v.label}</b></button>`).join('')}</div></div>
+    <p class="note-dark">${Voice.tts && !Voice.blocked ? 'Inside the Claude app Bao uses Claude\'s own voice. These choices are for the website and the desktop app.' : 'Tip: on Windows, Microsoft Edge has the most natural voices, such as "Ana", a friendly child\'s voice, and "Jenny".'}</p></section>`;
+}
+
+/* ================= Missions: Bao's Lost Postcards ================= */
+const postcardCount = p => p ? MISSIONS.filter(m=>p.postcards[m.iso]).length : 0;
+const nextMission = p => p ? (MISSIONS.find(m=>!p.postcards[m.iso]) || null) : null;
+function showMissions(){
+  const p=curPlayer(); if(!p) return;
+  S.mission=null; clearMarks(); refreshPolys(); updateBubbles();
+  G.controls().autoRotate=true;
+  if(!p.storySeen){ storyIntro(); return; }
+  renderAlbum();
+  const nx=nextMission(p);
+  guide(nx ? `${pick(['Ready for an adventure','Let\'s find another postcard','Where will we fly today'])}, ${p.name}? Postcard ${nx.n} is waiting!` : `You found every postcard, ${p.name}! You can visit any friend again.`);
+}
+function storyIntro(){
+  openPanel(`<div class="story"><div class="story-art" aria-hidden="true"><span>🏠</span><span class="wind">💨</span><span class="fly">📮</span><span class="fly f2">📮</span><span class="fly f3">📮</span></div>
+    <h2>Bao's Lost Postcards</h2><p class="fact">${esc(STORY_INTRO)}</p>
+    <div class="row"><button class="btn go big" type="button" data-act="m-begin">Let's go! ➜</button></div></div>`);
+  guide('Oh no! My postcards blew away!', STORY_INTRO);
+}
+function renderAlbum(){
+  const p=curPlayer(); if(!p) return;
+  const nx=nextMission(p), got=postcardCount(p);
+  const chapters = CHAPTERS.map((ch,ci)=>{
+    const ms = MISSIONS.filter(m=>m.chapter===ci);
+    const slots = ms.map(m=>{
+      if(p.postcards[m.iso]) return `<button class="pc-slot got" type="button" data-act="m-play" data-n="${m.n}" aria-label="Visit ${esc(m.name)} in ${esc(BY[m.iso].name)} again"><img alt="" src="${flagSrc(m.iso)}"><span class="fr">${m.friend}</span></button>`;
+      if(nx && nx.n===m.n) return `<button class="pc-slot next" type="button" data-act="m-play" data-n="${m.n}" aria-label="Next postcard"><span class="q">📮</span></button>`;
+      return `<div class="pc-slot locked" aria-label="Not found yet"><span class="q">?</span></div>`;
+    }).join('');
+    return `<div class="chap"><p class="lbl">Chapter ${ci+1} · ${esc(ch.name)}</p><div class="pc-row">${slots}</div></div>`;
+  }).join('');
+  openPanel(`<h2>Bao's Lost Postcards</h2><p class="ask">${got} of ${MISSIONS.length} postcards found</p>
+    <div class="bar3" aria-hidden="true"><i style="width:${Math.max(2,got/MISSIONS.length*100)}%"></i></div>
+    ${nx ? `<div class="row"><button class="btn go big" type="button" data-act="m-play" data-n="${nx.n}">📮 Find postcard ${nx.n} ➜</button></div>` : `<p class="fact">${esc(STORY_END)}</p>`}
+    <div class="album">${chapters}</div>
+    <div class="row"><button class="btn" type="button" data-act="m-story">🔊 Hear the story</button></div>`);
+}
+function startMission(n){
+  const m=MISSIONS.find(x=>x.n===n), p=curPlayer(); if(!m || !p) return;
+  const c=BY[m.iso];
+  clearMarks();
+  S.mission={m, step:'find', tries:0, hinted:false, replay:!!p.postcards[m.iso]};
+  const firstOfChapter = !S.mission.replay && MISSIONS.filter(x=>x.chapter===m.chapter)[0].n===m.n;
+  const where = c.place ? 'the far, icy south' : CONT[c.cont].name;
+  refreshPolys(); updateBubbles(); renderMission();
+  G.controls().autoRotate=false; G.pointOfView({altitude:2.6}, 1000);
+  const intro = firstOfChapter ? `Chapter ${m.chapter+1}! ${CHAPTERS[m.chapter].line} ` : '';
+  guide(`Postcard ${m.n} landed in ${c.name}! Can you find it?`, `${intro}Postcard number ${m.n} landed in ${c.name}, in ${where}! Can you find ${c.name} on the globe?`);
+}
+function renderMission(){
+  const s=S.mission; if(!s) return;
+  const m=s.m, c=BY[m.iso];
+  const head = `<button class="back" type="button" data-act="m-album">◀ Postcards</button><p class="lbl" style="margin:0">Postcard ${m.n} of ${MISSIONS.length}</p>`;
+  if(s.step==='find'){
+    openPanel(`${head}<div class="find-head"><img class="flag-mid" alt="Flag of ${esc(c.name)}" src="${flagSrc(m.iso)}"><div style="min-width:0"><p class="ask">Fly Bao to</p><h2>${esc(c.name)}!</h2>
+      <p class="lbl" style="margin:4px 0 0">${c.place ? 'At the very bottom of the world' : 'It\'s in '+esc(CONT[c.cont].name)}</p></div></div>
+      <p class="fact">Tap ${esc(c.name)} on the globe.</p>
+      <div class="row"><button class="btn sun" type="button" data-act="m-hint">💡 Hint</button></div>`);
+  } else if(s.step==='meet'){
+    openPanel(`${head}<div class="friend"><span class="fr-emoji" aria-hidden="true">${m.friend}</span>
+      <div class="talk">${esc(c.hello||'Hello')}! I'm ${esc(m.name)} the ${esc(m.animal)}. I found your postcard! But my baby ${esc(m.babyWord)} wandered off. Can you help my little one hop back home?</div></div>
+      <div class="row"><button class="btn go big" type="button" data-act="m-help">Let's help! ➜</button></div>`);
+  } else if(s.step==='done'){
+    openPanel(`${head}${postcardHTML(m)}
+      <p class="ask" style="margin-top:12px">${s.replay ? 'You visited your friend again!' : 'Postcard added to Bao\'s wall!'}</p>
+      <div class="row">${nextMission(curPlayer()) ? `<button class="btn go" type="button" data-act="m-next">Next postcard ➜</button>` : ''}<button class="btn" type="button" data-act="m-album">All postcards</button></div>`);
+  }
+}
+function postcardHTML(m){
+  const c=BY[m.iso];
+  return `<div class="postcard"><img class="pc-stamp" alt="Flag of ${esc(c.name)}" src="${flagSrc(m.iso)}">
+    <div class="pc-pic" aria-hidden="true"><span class="big">${m.friend}${m.baby}</span><span>${c.emo.slice(0,3).join(' ')}</span></div>
+    <p class="pc-greet">Greetings from ${esc(c.name)}!</p><p class="pc-note">${esc(c.fact)}</p><p class="pc-sign">Love, ${esc(m.name)} ${m.friend}</p></div>`;
+}
+function missionHint(){
+  const s=S.mission; if(!s || s.step!=='find') return;
+  s.hinted=true; S.hint=s.m.iso; refreshPolys(); updateBubbles(); fly(s.m.iso, 2.1);
+  guide('Look for the twinkling yellow spot!');
+}
+function missionTap(iso){
+  const s=S.mission, p=curPlayer();
+  if(!s){ guide(`That's ${BY[iso].name}! Press the big green button to start a mission.`); return; }
+  if(s.step!=='find') return;
+  if(iso===s.m.iso){
+    s.step='meet'; S.hint=null; flash(iso,true); celebrate(); flyArea(iso);
+    if(!s.tries && !s.hinted) record(p, iso, true);
+    if(!stamp(iso)) savePlayer(p);
+    renderMission();
+    const m=s.m, c=BY[m.iso];
+    guide(`${cheer()} We found ${c.name}! Look, it's ${m.name}!`, `${cheer()} We made it to ${c.name}! ${c.hello||'Hello'}! I'm ${m.name} the ${m.animal}. I found your postcard! But my baby ${m.babyWord} wandered off. Can you help my little one hop back home?`);
+  } else {
+    s.tries++; flash(iso,false); sfx.oops();
+    if(s.tries===1){ record(p, s.m.iso, false); savePlayer(p); }
+    if(s.tries >= (isLittle()?1:2)){ guide(`That's ${BY[iso].name}. Here's a hint!`); setTimeout(missionHint, 1400); }
+    else guide(`Oops, that's ${BY[iso].name}! Try again!`);
+  }
+}
+function missionDone(found){
+  const s=S.mission, p=curPlayer(); if(!s || !p) return;
+  const m=s.m, c=BY[m.iso];
+  s.step='done';
+  let line = '';
+  if(!s.replay){
+    p.postcards[m.iso]=Date.now(); addStar(p, 10 + (found||0));
+    if(MISSIONS.filter(x=>x.chapter===m.chapter).every(x=>p.postcards[x.iso])){
+      line = ` You finished chapter ${m.chapter+1}! Here are fifteen bonus bamboo coins!`;
+      setTimeout(()=>addCoins(p, 15), 2500);
+    }
+  } else if(found) addCoins(p, found);
+  savePlayer(p); celebrate(); sfx.stamp();
+  renderMission();
+  const all = !s.replay && postcardCount(p)===MISSIONS.length ? ' ' + STORY_END : '';
+  guide(`${cheer()} You found postcard ${m.n}!`, `${cheer()} The baby ${m.babyWord} is safe! ${m.name} gives you the postcard. It says: Greetings from ${c.name}! ${c.fact}${line}${all}`);
+}
+
+/* ================= Animal rescue: hop the baby home ================= */
+let R = null;
+function makeMaze(rows, cols){
+  const g = Array.from({length:rows},()=>Array(cols).fill(0));
+  let r = Math.floor(Math.random()*rows), c = 0;
+  const start=[r,0], path=[[r,0]]; g[r][0]=1;
+  while(c < cols-1){
+    const dir = Math.random()<.5?-1:1, steps = Math.floor(Math.random()*3);
+    for(let i=0;i<steps;i++){ const nr=r+dir; if(nr<0||nr>=rows) break; r=nr; g[r][c]=1; path.push([r,c]); }
+    c++; g[r][c]=1; path.push([r,c]);
+  }
+  const home=[r,cols-1];
+  const mid = path.slice(1,-1);
+  for(let i=0, n=Math.round(rows*cols/10); i<n && mid.length; i++){
+    let [br,bc] = pick(mid);
+    for(let k=0, len=1+Math.floor(Math.random()*2); k<len; k++){
+      const opts=[[1,0],[-1,0],[0,1],[0,-1]].map(([dr,dc])=>[br+dr,bc+dc])
+        .filter(([y,x])=>y>=0&&y<rows&&x>=0&&x<cols&&!g[y][x]&&x<cols-1);
+      if(!opts.length) break;
+      [br,bc]=pick(opts); g[br][bc]=1;
+    }
+  }
+  return {g,start,home};
+}
+function startRescue(){
+  const s=S.mission; if(!s) return;
+  const m=s.m, c=BY[m.iso], little=isLittle();
+  const rows = little?4:5, cols = little?5:(m.chapter>=3?7:6);
+  const mz = makeMaze(rows, cols);
+  const k = (y,x) => y+','+x;
+  const stones=[], things={};
+  const biome = BIOME[c.place ? 'An' : c.cont];
+  mz.g.forEach((row,y)=>row.forEach((v,x)=>{
+    if(!v) things[k(y,x)] = pick(biome.things);
+    else if(!(y===mz.start[0]&&x===mz.start[1]) && !(y===mz.home[0]&&x===mz.home[1])) stones.push(k(y,x));
+  }));
+  R = {m, mz, pos:mz.start.slice(), coins:new Set(shuffle(stones).slice(0, little?2:3)), got:0, misses:0, biome, things, done:false, hint:null};
+  $('#rescue').hidden=false; renderRescue();
+  say(`Help the baby ${m.babyWord} hop across the stepping stones, all the way home to ${m.name}! Tap the stone right next to the baby.`);
+}
+function rescueNeighbours(pos){
+  const g=R.mz.g;
+  return [[1,0],[-1,0],[0,1],[0,-1]].map(([dy,dx])=>[pos[0]+dy,pos[1]+dx]).filter(([y,x])=>y>=0&&y<g.length&&x>=0&&x<g[0].length&&g[y][x]);
+}
+function bfsNext(){
+  const {mz,pos}=R, key=(y,x)=>y+','+x, prev={}, q=[pos];
+  prev[key(...pos)] = null;
+  while(q.length){
+    const cur=q.shift(); if(cur[0]===mz.home[0] && cur[1]===mz.home[1]) break;
+    rescueNeighbours(cur).forEach(n=>{ const kk=key(...n); if(!(kk in prev)){ prev[kk]=cur; q.push(n); } });
+  }
+  let cur = mz.home; if(!(key(...cur) in prev)) return null;
+  while(prev[key(...cur)] && !(prev[key(...cur)][0]===pos[0] && prev[key(...cur)][1]===pos[1])) cur = prev[key(...cur)];
+  return cur;
+}
+function renderRescue(){
+  const {mz,pos,coins,m,biome,things}=R, rows=mz.g.length, cols=mz.g[0].length;
+  const near = new Set(isLittle() && !R.done ? rescueNeighbours(pos).map(n=>n.join(',')) : []);
+  let cells='';
+  for(let y=0;y<rows;y++) for(let x=0;x<cols;x++){
+    const kk=y+','+x, stone=!!mz.g[y][x], me=pos[0]===y&&pos[1]===x, home=mz.home[0]===y&&mz.home[1]===x;
+    let inner = '';
+    if(me && home) inner = `<span class="mom">${m.friend}</span><span class="me hug">${m.baby}</span>`;
+    else if(me) inner = `<span class="me">${m.baby}</span>`;
+    else if(home) inner = `<span class="mom">${m.friend}</span>`;
+    else if(coins.has(kk)) inner = `<span class="coin">🎋</span>`;
+    else if(!stone) inner = `<span class="thing">${things[kk]}</span>`;
+    const cls = ['cell', stone?'stone':'block', home?'home':'', near.has(kk)?'near':'', R.hint===kk?'hint':''].join(' ');
+    cells += `<button class="${cls}" type="button" data-cell="${kk}" aria-label="${stone?(home?'Home':'Stepping stone'):'Blocked'}"${R.done?' disabled':''}>${inner}</button>`;
+  }
+  $('#rescue').innerHTML = `<div class="rs-card">
+    <div class="rs-head"><div style="min-width:0"><p class="lbl">Rescue in ${esc(BY[m.iso].name)}</p><h2>${R.done ? 'Home safe! 💕' : `Help the baby ${esc(m.babyWord)} hop home!`}</h2></div><span class="rs-coins">🎋 ${R.got}</span></div>
+    <div class="rs-grid" style="--cols:${cols};--rows:${rows};--ground:${biome.ground}">${cells}</div>
+    <p class="note-dark rs-tip">Tap a stepping stone next to the baby ${m.baby}. Bamboo 🎋 on the way is a bonus!</p>
+    <div class="row"><button class="btn sun" type="button" data-r="hint" ${R.done?'disabled':''}>💡 Hint</button><button class="btn" type="button" data-r="redo" ${R.done?'disabled':''}>↺ Start again</button></div></div>`;
+}
+function rescueTap(y,x){
+  const {mz,pos}=R, d=Math.abs(y-pos[0])+Math.abs(x-pos[1]);
+  if(d===0) return;
+  if(!mz.g[y][x]){ R.misses++; sfx.oops(); say(pick(['Oops! The baby can only hop on the stepping stones!','Not there! Look for a stepping stone.'])); rescueMissHint(); return; }
+  if(d!==1){ R.misses++; sfx.oops(); say('That\'s too far! Hop to a stone right next to the baby.'); rescueMissHint(); return; }
+  R.pos=[y,x]; R.hint=null; sfx.pop();
+  const kk=y+','+x;
+  if(R.coins.has(kk)){ R.coins.delete(kk); R.got++; tone(1175,.08,'triangle',.07); tone(1568,.1,'triangle',.06,.07); }
+  if(y===mz.home[0] && x===mz.home[1]){
+    R.done=true; renderRescue(); celebrate();
+    setTimeout(()=>{ $('#rescue').hidden=true; const got=R.got; R=null; missionDone(got); }, 1800);
+    return;
+  }
+  renderRescue();
+}
+function rescueMissHint(){ if(R.misses>=2 || isLittle()){ const nx=bfsNext(); if(nx){ R.hint=nx.join(','); renderRescue(); } } }
+$('#rescue').addEventListener('click', e=>{
+  const b=e.target.closest('button'); if(!b || !R || R.done) return; ac();
+  if(b.dataset.r==='hint'){ const nx=bfsNext(); if(nx){ R.hint=nx.join(','); renderRescue(); say('Hop to the glowing stone!'); } return; }
+  if(b.dataset.r==='redo'){ R.pos=R.mz.start.slice(); R.hint=null; renderRescue(); return; }
+  if(b.dataset.cell){ const [y,x]=b.dataset.cell.split(',').map(Number); rescueTap(y,x); }
+});
+
+/* ================= Bao's treehouse, wardrobe and shop ================= */
+const H = { tab:'things', sel:null, buy:null, drag:null };
+const BAO_LINES = ['I love my treehouse!','Do I look super cool?','Let\'s find more postcards!','Bamboo is my favourite snack!','Thank you for helping me!','Woohoo! This is the best treehouse ever!'];
+function openHome(){
+  const p=curPlayer(); if(!p) return;
+  H.sel=null; H.buy=null; $('#home').hidden=false; $('#home').scrollTop=0; renderHome(); setNav('home');
+  say(pick(['Welcome to my treehouse!','Come in, come in! Welcome to my treehouse!']) + (p.coins ? ` You have ${p.coins} bamboo coins to spend!` : ' Play missions and games to earn bamboo coins!'));
+}
+function closeHome(){ $('#home').hidden=true; setNav(navFor(S.mode)); setBao(); }
+function renderHome(){
+  const p=curPlayer(); if(!p) return;
+  const placed = p.home.map((h,i)=>{ const it=HOME_ITEMS.find(x=>x.id===h.k);
+    return `<button class="deco ${H.sel===i?'sel':''}" type="button" data-deco="${i}" style="left:${h.x}%;top:${h.y}%;--s:${h.s}" aria-label="${esc(it.name)}">${it.e}</button>`; }).join('');
+  const pcs = MISSIONS.filter(m=>p.postcards[m.iso]);
+  const board = `<div class="board-wall"><p>My postcards ${pcs.length}/${MISSIONS.length}</p><div class="pins">${pcs.slice(-12).map(m=>`<img alt="" src="${flagSrc(m.iso)}" style="transform:rotate(${(hash(m.iso)%9)-4}deg)">`).join('') || '<span>📮 ?</span>'}</div></div>`;
+  const tools = H.sel!=null && p.home[H.sel] ? `<div class="deco-tools" role="group" aria-label="Change ${esc(HOME_ITEMS.find(x=>x.id===p.home[H.sel].k).name)}">
+      <button class="btn" type="button" data-dt="smaller">➖ Smaller</button><button class="btn" type="button" data-dt="bigger">➕ Bigger</button>
+      <button class="btn" type="button" data-dt="away">📦 Put away</button><button class="btn go" type="button" data-dt="done">✓ Done</button></div>` : '';
+  const tabs = [['things','🧸 My things'],['dress','👕 Dress up Bao'],['shop','🛒 Shop']];
+  $('#home').innerHTML = `<div class="home-wrap">
+    <div class="home-top"><h1>Bao's Treehouse</h1><span class="coins-big">🎋 ${p.coins}</span><button class="close" type="button" data-h="close" aria-label="Close treehouse">✕</button></div>
+    <div class="room" id="room"><div class="window" aria-hidden="true"></div>${board}<div class="floor" aria-hidden="true"></div>
+      <button class="room-bao" type="button" data-h="bao" aria-label="Bao the panda">${pandaSVG(lookOf(p))}</button>${placed}</div>
+    ${tools}
+    <div class="tabs" role="tablist">${tabs.map(([k,t])=>`<button type="button" role="tab" data-tab="${k}" aria-selected="${H.tab===k}">${t}</button>`).join('')}</div>
+    <div class="tray">${trayHTML(p)}</div></div>`;
+}
+function trayHTML(p){
+  if(H.tab==='things'){
+    const own = HOME_ITEMS.filter(it=>p.owned[it.id]);
+    if(!own.length) return `<p class="note-dark">No things yet. Visit the 🛒 Shop to buy something for the treehouse!</p>`;
+    return `<p class="note-dark">Tap a thing to put it in the room. Drag things around the room to move them.</p>
+      <div class="items">${own.map(it=>{ const out=!p.home.some(h=>h.k===it.id);
+        return `<button class="item" type="button" data-place="${it.id}" ${out?'':'disabled'}><span class="ie">${it.e}</span><b>${esc(it.name)}</b>${out?'':'<small>In the room</small>'}</button>`; }).join('')}</div>`;
+  }
+  if(H.tab==='dress'){
+    const look = lookOf(p);
+    return SLOTS.map(([slot,label])=>{
+      const items = OUTFIT_ITEMS.filter(i=>i.slot===slot);
+      const none = slot==='head' ? '' : `<button class="item outfit" type="button" data-wear="${slot}:" aria-pressed="${!look[slot]}"><span class="ie">🚫</span><b>None</b></button>`;
+      return `<p class="lbl">${label}</p><div class="items">${none}${items.map(it=>{ const own=itemOwned(p,it.id);
+        return `<button class="item outfit" type="button" data-wear="${slot}:${it.id}" aria-pressed="${look[slot]===it.id}" ${own?'':'disabled'}>${pandaSVG(Object.assign({}, look, {[slot]:it.id}))}<b>${esc(it.name)}</b>${own?'':`<small>${it.need ? '🔒 '+it.n+' stamps' : '🛒 In the shop'}</small>`}</button>`; }).join('')}</div>`;
+    }).join('');
+  }
+  const look = lookOf(p);
+  const card = (it, art, own) => { const can = p.coins>=it.price, armed = H.buy===it.id;
+    return `<div class="item shop-item"><span class="art">${art}</span><b>${esc(it.name)}</b>${own ? '<small>You have it!</small>'
+      : `<button class="btn ${armed?'go':'sun'} buy" type="button" data-buy="${it.id}" ${can?'':'disabled'}>${armed?'Yes, buy it!':'🎋 '+it.price}</button>${can?'':`<small>Need ${it.price-p.coins} more</small>`}`}</div>`; };
+  return `<p class="note-dark">You have 🎋 ${p.coins} bamboo coins. Earn more with missions and games!</p>
+    <p class="lbl">For Bao to wear</p><div class="items">${OUTFIT_ITEMS.filter(i=>i.price).map(it=>card(it, pandaSVG(Object.assign({}, look, {[it.slot]:it.id})), itemOwned(p,it.id))).join('')}</div>
+    <p class="lbl">For the treehouse</p><div class="items">${HOME_ITEMS.map(it=>card(it, `<span class="ie">${it.e}</span>`, !!p.owned[it.id])).join('')}</div>`;
+}
+function placeItem(p, id){
+  p.home.push({k:id, x:Math.round(30+Math.random()*45), y:Math.round(62+Math.random()*22), s:1});
+  return p.home.length-1;
+}
+$('#home').addEventListener('click', e=>{
+  const b=e.target.closest('button'); if(!b || b.disabled) return; ac();
+  const p=curPlayer(); if(!p) return;
+  if(b.dataset.deco!=null) return;                       // handled by the drag code
+  if(b.dataset.h==='close'){ closeHome(); return; }
+  if(b.dataset.h==='bao'){ b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop'); say(pick(BAO_LINES)); return; }
+  if(b.dataset.tab){ H.tab=b.dataset.tab; H.buy=null; sfx.pop(); renderHome(); return; }
+  if(b.dataset.place){ H.sel=placeItem(p, b.dataset.place); savePlayer(p); sfx.pop(); renderHome(); return; }
+  if(b.dataset.wear!=null){
+    const [slot,id]=b.dataset.wear.split(':'); p.outfit[slot] = id || (slot==='head'?'safari':null);
+    savePlayer(p); setBao(); sfx.pop(); renderHome();
+    if(id) say(pick(['Do I look great?','Ooh, I love it!','So stylish!','Ta-da!'])); return;
+  }
+  if(b.dataset.buy){
+    const id=b.dataset.buy, it=OUTFIT_ITEMS.find(x=>x.id===id) || HOME_ITEMS.find(x=>x.id===id);
+    if(!it || p.coins<it.price) return;
+    if(H.buy!==id){ H.buy=id; sfx.pop(); renderHome(); say(`${it.name} for ${it.price} bamboo coins? Press again to buy it!`); return; }
+    p.coins -= it.price; p.owned[id]=true; H.buy=null;
+    if(it.slot){ p.outfit[it.slot]=id; setBao(); }
+    else { H.sel=placeItem(p, id); }
+    savePlayer(p); updateWho(); celebrate(); renderHome();
+    say(it.slot ? `${cheer()} Bao is wearing the ${it.name.toLowerCase()}!` : `${cheer()} The ${it.name.toLowerCase()} is in the treehouse! Drag it wherever you like.`);
+    return;
+  }
+  if(b.dataset.dt && H.sel!=null && p.home[H.sel]){
+    const h=p.home[H.sel];
+    if(b.dataset.dt==='bigger') h.s=Math.min(2.2, +(h.s+0.25).toFixed(2));
+    if(b.dataset.dt==='smaller') h.s=Math.max(0.6, +(h.s-0.25).toFixed(2));
+    if(b.dataset.dt==='away'){ p.home.splice(H.sel,1); H.sel=null; }
+    if(b.dataset.dt==='done') H.sel=null;
+    savePlayer(p); sfx.pop(); renderHome();
+  }
+});
+/* drag things around the room; a tap without moving selects it */
+$('#home').addEventListener('pointerdown', e=>{
+  const el=e.target.closest('.deco'); if(!el) return;
+  const room=$('#room').getBoundingClientRect();
+  H.drag={i:Number(el.dataset.deco), el, room, x0:e.clientX, y0:e.clientY, moved:false};
+  el.setPointerCapture(e.pointerId); e.preventDefault();
+});
+$('#home').addEventListener('pointermove', e=>{
+  const d=H.drag; if(!d) return;
+  if(Math.abs(e.clientX-d.x0)+Math.abs(e.clientY-d.y0) > 5) d.moved=true;
+  if(!d.moved) return;
+  const x=Math.min(96,Math.max(4,(e.clientX-d.room.left)/d.room.width*100)), y=Math.min(94,Math.max(8,(e.clientY-d.room.top)/d.room.height*100));
+  d.el.style.left=x+'%'; d.el.style.top=y+'%'; d.x=x; d.y=y;
+});
+function endDrag(){
+  const d=H.drag; if(!d) return; H.drag=null;
+  const p=curPlayer(); if(!p || !p.home[d.i]) return;
+  if(d.moved && d.x!=null){ p.home[d.i].x=Math.round(d.x); p.home[d.i].y=Math.round(d.y); H.sel=d.i; savePlayer(p); }
+  else { H.sel = H.sel===d.i ? null : d.i; sfx.pop(); }
+  renderHome();
+}
+$('#home').addEventListener('pointerup', endDrag);
+$('#home').addEventListener('pointercancel', endDrag);
 
 /* ================= keyboard ================= */
 document.addEventListener('keydown', e=>{
   if(e.key!=='Escape') return;
-  if(!$('#passport').hidden){ e.preventDefault(); closePassport(); }
+  if(!$('#award').hidden){ e.preventDefault(); $('#award').hidden=true; setTimeout(showNextAward,300); }
+  else if(!$('#rescue').hidden){ e.preventDefault(); $('#rescue').hidden=true; R=null; }
+  else if(!$('#home').hidden){ e.preventDefault(); closeHome(); }
+  else if(!$('#parent').hidden){ e.preventDefault(); closeParent(); }
+  else if(!$('#passport').hidden){ e.preventDefault(); closePassport(); }
   else if(!$('#players').hidden && curPlayer()){ e.preventDefault(); $('#players').hidden=true; }
   else if(!$('#panel').hidden && S.mode==='explore'){ e.preventDefault(); S.sel=null; refreshPolys(); closePanel(); }
 });
